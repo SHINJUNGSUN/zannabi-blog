@@ -38,15 +38,15 @@
 
 @media (max-width: 600px) {
 	.dawn {
-		background-image: url('/sky/dawn-1200.webp');
+		background-image: url('/sky/dawn-1280.webp');
 	}
 	.day {
-		background-image: url('/sky/day-1200.webp');
+		background-image: url('/sky/day-1280.webp');
 	}
 	.sunset {
-		background-image: url('/sky/sunset-1200.webp');
+		background-image: url('/sky/sunset-1280.webp');
 	}
 	.night {
-		background-image: url('/sky/night-1200.webp');
+		background-image: url('/sky/night-1280.webp');
 	}
 }
