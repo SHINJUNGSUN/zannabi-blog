@@ -1,0 +1,22 @@
+.sky {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background: #b9a9cf url('/sky/clouds.webp') center / cover no-repeat;
+	filter: brightness(var(--sky-brightness, 1)) saturate(var(--sky-saturate, 1));
+	transition: filter 60s linear;
+}
+
+.sky::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: var(--sky-overlay, transparent);
+	transition: background-color 60s linear;
+}
+
+@media (max-width: 800px) {
+	.sky {
+		background-image: url('/sky/clouds-1200.webp');
+	}
+}

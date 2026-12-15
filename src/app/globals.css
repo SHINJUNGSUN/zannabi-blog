@@ -1,12 +1,11 @@
 * {
 	box-sizing: border-box;
 }
-html,
-body {
-	margin: 0;
-	background: #fff;
+html {
+	background: #b9a9cf;
 }
 body {
+	margin: 0;
 	font: 16px/1.55 'Pretendard', system-ui, 'Malgun Gothic', sans-serif;
 	overflow-x: hidden;
 }
