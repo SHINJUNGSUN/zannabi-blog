@@ -3,7 +3,7 @@ import Link from 'next/link';
 import mark from '@/app/icon.png';
 import styles from './Brand.module.css';
 
-const SUBTITLE = 'SHIN JUNG SUN';
+const SUBTITLE = 'SHIN JUNGSUN';
 
 export default function Brand() {
 	return (
