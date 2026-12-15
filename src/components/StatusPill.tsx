@@ -1,14 +1,31 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { applySky } from './skyTime';
 import styles from './StatusPill.module.css';
 
-type Weather = { temp: number; code: number; isDay: boolean };
+type Weather = {
+	temp: number;
+	code: number;
+	isDay: boolean;
+	humidity: number;
+	observedAt: string;
+	sunrise: string;
+	sunset: string;
+};
 type Kind = 'clear' | 'partly' | 'cloud' | 'rain' | 'snow';
 
 const WEATHER_URL =
-	'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=temperature_2m,weather_code,is_day&timezone=Asia%2FSeoul';
+	'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=temperature_2m,weather_code,is_day,relative_humidity_2m&daily=sunrise,sunset&forecast_days=1&timezone=Asia%2FSeoul';
+
+const KIND_LABEL: Record<Kind, string> = { clear: '맑음', partly: '구름 조금', cloud: '흐림', rain: '비', snow: '눈' };
+
+const PRESETS = [
+	{ label: '새벽', minutes: 6 * 60 + 30 },
+	{ label: '낮', minutes: 12 * 60 },
+	{ label: '노을', minutes: 18 * 60 },
+	{ label: '밤', minutes: 22 * 60 },
+];
 
 const seoulTime = new Intl.DateTimeFormat('en-GB', {
 	timeZone: 'Asia/Seoul',
@@ -63,6 +80,7 @@ export default function StatusPill() {
 	const [manualMinutes, setManualMinutes] = useState<number | null>(null);
 	const [open, setOpen] = useState(false);
 	const [weather, setWeather] = useState<Weather | null>(null);
+	const [weatherFailed, setWeatherFailed] = useState(false);
 	const ref = useRef<HTMLDivElement>(null);
 	const minutes = manualMinutes ?? liveMinutes;
 	const isLive = manualMinutes === null;
@@ -99,10 +117,19 @@ export default function StatusPill() {
 		const load = () =>
 			fetch(WEATHER_URL)
 				.then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-				.then(({ current }) =>
-					setWeather({ temp: Math.round(current.temperature_2m), code: current.weather_code, isDay: current.is_day === 1 }),
+				.then(({ current, daily }) =>
+					setWeather({
+						temp: Math.round(current.temperature_2m),
+						code: current.weather_code,
+						isDay: current.is_day === 1,
+						humidity: current.relative_humidity_2m,
+						observedAt: current.time.slice(5).replace('T', ' '),
+						sunrise: daily.sunrise[0].slice(11),
+						sunset: daily.sunset[0].slice(11),
+					}),
 				)
-				.catch(() => {});
+				.then(() => setWeatherFailed(false))
+				.catch(() => setWeatherFailed(true));
 		load();
 		const id = setInterval(load, 15 * 60_000);
 		return () => clearInterval(id);
@@ -136,13 +163,33 @@ export default function StatusPill() {
 				)}
 			</div>
 			{open && (
-				<div className={styles.panel}>
+				<section className={styles.panel} aria-labelledby="sky-panel-title">
+					<header className={styles.head}>
+						<div>
+							<p className={styles.eyebrow}>SEOUL · KST</p>
+							<h2 id="sky-panel-title" className={styles.title}>
+								서울의 하늘
+							</h2>
+						</div>
+						<button type="button" className={styles.close} aria-label="닫기" onClick={() => setOpen(false)}>
+							<svg viewBox="0 0 16 16" aria-hidden="true">
+								<path d="M4 4l8 8M12 4l-8 8" />
+							</svg>
+						</button>
+					</header>
+
+					<div className={styles.row}>
+						<span>시각</span>
+						<span className={styles.value}>{formatMinutes(minutes)}</span>
+					</div>
 					<input
+						className={styles.range}
 						type="range"
 						min={0}
 						max={1425}
 						step={15}
 						value={minutes ?? 0}
+						style={{ '--fill': `${((minutes ?? 0) / 1425) * 100}%` } as CSSProperties}
 						aria-label="배경 시각"
 						aria-valuetext={formatMinutes(minutes)}
 						onChange={(e) => setManualMinutes(Number(e.target.value))}
@@ -154,7 +201,46 @@ export default function StatusPill() {
 						<span>18</span>
 						<span>24</span>
 					</div>
-				</div>
+
+					<div className={styles.presets}>
+						{PRESETS.map((p) => (
+							<button
+								key={p.label}
+								type="button"
+								aria-pressed={manualMinutes === p.minutes}
+								onClick={() => setManualMinutes(p.minutes)}
+							>
+								{p.label}
+							</button>
+						))}
+					</div>
+
+					{weather && (
+						<p className={styles.sun}>
+							오늘 일출 {weather.sunrise} · 일몰 {weather.sunset}
+						</p>
+					)}
+
+					<button
+						type="button"
+						className={`${styles.now} ${isLive ? styles.nowLive : ''}`}
+						onClick={() => setManualMinutes(null)}
+					>
+						<i className={`${styles.dot} ${isLive ? '' : styles.off}`} />
+						{isLive ? '서울 현재 시각을 보는 중' : '서울 현재 시각으로'}
+					</button>
+
+					<p className={styles.source}>
+						{weather
+							? `${weather.observedAt} 기준 · ${KIND_LABEL[kindOf(weather.code)]} ${weather.temp}°C · 습도 ${weather.humidity}% · `
+							: weatherFailed
+								? '날씨를 불러오지 못했어요 · '
+								: '날씨를 불러오는 중 · '}
+						<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+							Open-Meteo
+						</a>
+					</p>
+				</section>
 			)}
 		</div>
 	);

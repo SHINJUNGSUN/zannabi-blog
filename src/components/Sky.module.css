@@ -2,21 +2,51 @@
 	position: fixed;
 	inset: 0;
 	z-index: -1;
-	background: #b9a9cf url('/sky/clouds.webp') center / cover no-repeat;
-	filter: brightness(var(--sky-brightness, 1)) saturate(var(--sky-saturate, 1));
-	transition: filter 0.8s ease;
+	background: #b9a9cf;
 }
 
-.sky::after {
-	content: '';
+.layer {
 	position: absolute;
 	inset: 0;
-	background: var(--sky-overlay, transparent);
-	transition: background-color 0.8s ease;
+	background: center / cover no-repeat;
+	transition: opacity 0.8s ease;
 }
 
-@media (max-width: 800px) {
-	.sky {
-		background-image: url('/sky/clouds-1200.webp');
+.dawn {
+	background-image: url('/sky/dawn.webp');
+	opacity: var(--sky-dawn, 0);
+	z-index: var(--sky-dawn-z, 0);
+}
+
+.day {
+	background-image: url('/sky/day.webp');
+	opacity: var(--sky-day, 0);
+	z-index: var(--sky-day-z, 0);
+}
+
+.sunset {
+	background-image: url('/sky/sunset.webp');
+	opacity: var(--sky-sunset, 1);
+	z-index: var(--sky-sunset-z, 1);
+}
+
+.night {
+	background-image: url('/sky/night.webp');
+	opacity: var(--sky-night, 0);
+	z-index: var(--sky-night-z, 0);
+}
+
+@media (max-width: 600px) {
+	.dawn {
+		background-image: url('/sky/dawn-1200.webp');
+	}
+	.day {
+		background-image: url('/sky/day-1200.webp');
+	}
+	.sunset {
+		background-image: url('/sky/sunset-1200.webp');
+	}
+	.night {
+		background-image: url('/sky/night-1200.webp');
 	}
 }
