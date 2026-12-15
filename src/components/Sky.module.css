@@ -4,7 +4,7 @@
 	z-index: -1;
 	background: #b9a9cf url('/sky/clouds.webp') center / cover no-repeat;
 	filter: brightness(var(--sky-brightness, 1)) saturate(var(--sky-saturate, 1));
-	transition: filter 60s linear;
+	transition: filter 0.8s ease;
 }
 
 .sky::after {
@@ -12,7 +12,7 @@
 	position: absolute;
 	inset: 0;
 	background: var(--sky-overlay, transparent);
-	transition: background-color 60s linear;
+	transition: background-color 0.8s ease;
 }
 
 @media (max-width: 800px) {

@@ -1,5 +1,6 @@
 // 인라인 스크립트로도 쓰이므로(toString) 바깥 변수나 import를 참조하면 안 된다.
-export function applySky() {
+// minutes: 서울 시각(0시부터 지난 분). 없으면 지금 서울 시각을 쓴다.
+export function applySky(minutes?: number) {
 	// [서울 시각, 밝기, 채도, 덮는 색 r, g, b, 덮는 색 불투명도]
 	const keys = [
 		[0, 0.55, 0.75, 11, 16, 38, 0.55],
@@ -12,14 +13,17 @@ export function applySky() {
 		[20.5, 0.55, 0.75, 11, 16, 38, 0.55],
 		[24, 0.55, 0.75, 11, 16, 38, 0.55],
 	];
-	const parts = new Intl.DateTimeFormat('en-GB', {
-		timeZone: 'Asia/Seoul',
-		hour: 'numeric',
-		minute: 'numeric',
-		hourCycle: 'h23',
-	}).formatToParts(new Date());
-	const part = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
-	const hour = part('hour') + part('minute') / 60;
+	if (minutes === undefined) {
+		const parts = new Intl.DateTimeFormat('en-GB', {
+			timeZone: 'Asia/Seoul',
+			hour: 'numeric',
+			minute: 'numeric',
+			hourCycle: 'h23',
+		}).formatToParts(new Date());
+		const part = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+		minutes = part('hour') * 60 + part('minute');
+	}
+	const hour = (((minutes % 1440) + 1440) % 1440) / 60;
 
 	let i = 0;
 	while (hour >= keys[i + 1][0]) i++;

@@ -1,8 +1,13 @@
-.pill {
+.wrap {
 	position: fixed;
 	top: 16px;
 	right: 16px;
 	z-index: 10;
+	font-family: var(--font-mono), ui-monospace, monospace;
+	color: #262f2e;
+}
+
+.pill {
 	display: flex;
 	align-items: center;
 	gap: 14px;
@@ -11,7 +16,6 @@
 	border-radius: 999px;
 	background: rgba(255, 250, 238, 0.86);
 	backdrop-filter: blur(10px);
-	color: #262f2e;
 	font-size: 12px;
 	font-weight: 500;
 	letter-spacing: 0.06em;
@@ -36,14 +40,65 @@
 	stroke: #7c8584;
 }
 
-.time {
-	min-width: 5ch;
+.time,
+.live {
+	margin: -4px -6px;
+	padding: 4px 6px;
+	border: 0;
+	border-radius: 999px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+}
+
+button.time,
+button.live {
+	cursor: pointer;
+}
+
+button.time:hover,
+button.live:hover,
+button.time[aria-expanded='true'] {
+	background: rgba(38, 47, 46, 0.08);
 }
 
 .live {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
+}
+
+.dot.off {
+	background: transparent;
+	box-shadow: inset 0 0 0 1.5px #8a918f;
+	animation: none;
+}
+
+.panel {
+	position: absolute;
+	top: calc(100% + 8px);
+	right: 0;
+	width: 260px;
+	padding: 14px 14px 10px;
+	border: 1px solid rgba(38, 47, 46, 0.08);
+	border-radius: 16px;
+	background: rgba(255, 250, 238, 0.92);
+	backdrop-filter: blur(10px);
+}
+
+.panel input {
+	width: 100%;
+	margin: 0;
+	accent-color: #d89a2e;
+}
+
+.ticks {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 6px;
+	font-size: 10px;
+	color: #7c8584;
 }
 
 .dot {
@@ -67,9 +122,12 @@
 }
 
 @media (max-width: 480px) {
-	.pill {
+	.wrap {
 		top: 12px;
 		right: 12px;
+	}
+
+	.pill {
 		gap: 10px;
 		padding: 6px 11px;
 		font-size: 11px;

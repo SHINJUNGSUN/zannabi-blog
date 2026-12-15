@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { applySky } from './skyTime';
 import styles from './StatusPill.module.css';
 
 type Weather = { temp: number; code: number; isDay: boolean };
@@ -15,6 +16,12 @@ const seoulTime = new Intl.DateTimeFormat('en-GB', {
 	minute: '2-digit',
 	hourCycle: 'h23',
 });
+
+function formatMinutes(minutes: number | null) {
+	if (minutes === null) return '--:--';
+	const pad = (n: number) => String(n).padStart(2, '0');
+	return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+}
 
 function kindOf(code: number): Kind {
 	if (code <= 1) return 'clear';
@@ -52,15 +59,41 @@ function WeatherIcon({ kind, isDay }: { kind: Kind; isDay: boolean }) {
 }
 
 export default function StatusPill() {
-	const [time, setTime] = useState('--:--');
+	const [liveMinutes, setLiveMinutes] = useState<number | null>(null);
+	const [manualMinutes, setManualMinutes] = useState<number | null>(null);
+	const [open, setOpen] = useState(false);
 	const [weather, setWeather] = useState<Weather | null>(null);
+	const ref = useRef<HTMLDivElement>(null);
+	const minutes = manualMinutes ?? liveMinutes;
+	const isLive = manualMinutes === null;
 
 	useEffect(() => {
-		const tick = () => setTime(seoulTime.format(new Date()));
+		const tick = () => {
+			const [h, m] = seoulTime.format(new Date()).split(':').map(Number);
+			setLiveMinutes(h * 60 + m);
+		};
 		tick();
 		const id = setInterval(tick, 10_000);
 		return () => clearInterval(id);
 	}, []);
+
+	useEffect(() => {
+		if (minutes !== null) applySky(minutes);
+	}, [minutes]);
+
+	useEffect(() => {
+		if (!open) return;
+		const onPointer = (e: PointerEvent) => {
+			if (!ref.current?.contains(e.target as Node)) setOpen(false);
+		};
+		const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+		document.addEventListener('pointerdown', onPointer);
+		document.addEventListener('keydown', onKey);
+		return () => {
+			document.removeEventListener('pointerdown', onPointer);
+			document.removeEventListener('keydown', onKey);
+		};
+	}, [open]);
 
 	useEffect(() => {
 		const load = () =>
@@ -76,15 +109,53 @@ export default function StatusPill() {
 	}, []);
 
 	return (
-		<div className={styles.pill} aria-label="서울의 현재 날씨와 시각">
-			{weather && <WeatherIcon kind={kindOf(weather.code)} isDay={weather.isDay} />}
-			<span>{weather ? `${weather.temp}°C` : '--°C'}</span>
-			<span>SEOUL</span>
-			<span className={styles.time}>{time}</span>
-			<span className={styles.live}>
-				<i className={styles.dot} />
-				LIVE
-			</span>
+		<div className={styles.wrap} ref={ref}>
+			<div className={styles.pill} aria-label="서울의 날씨와 시각">
+				{weather && <WeatherIcon kind={kindOf(weather.code)} isDay={weather.isDay} />}
+				<span>{weather ? `${weather.temp}°C` : '--°C'}</span>
+				<span>SEOUL</span>
+				<button
+					type="button"
+					className={styles.time}
+					aria-label="배경 시간 조정"
+					aria-expanded={open}
+					onClick={() => setOpen((v) => !v)}
+				>
+					{formatMinutes(minutes)}
+				</button>
+				{isLive ? (
+					<span className={styles.live}>
+						<i className={styles.dot} />
+						LIVE
+					</span>
+				) : (
+					<button type="button" className={styles.live} onClick={() => setManualMinutes(null)}>
+						<i className={`${styles.dot} ${styles.off}`} />
+						LIVE
+					</button>
+				)}
+			</div>
+			{open && (
+				<div className={styles.panel}>
+					<input
+						type="range"
+						min={0}
+						max={1425}
+						step={15}
+						value={minutes ?? 0}
+						aria-label="배경 시각"
+						aria-valuetext={formatMinutes(minutes)}
+						onChange={(e) => setManualMinutes(Number(e.target.value))}
+					/>
+					<div className={styles.ticks} aria-hidden="true">
+						<span>00</span>
+						<span>06</span>
+						<span>12</span>
+						<span>18</span>
+						<span>24</span>
+					</div>
+				</div>
+			)}
 		</div>
 	);
 }

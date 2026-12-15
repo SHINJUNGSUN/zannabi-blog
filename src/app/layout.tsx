@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
+import { JetBrains_Mono } from 'next/font/google';
 import Sky from '@/components/Sky';
 import StatusPill from '@/components/StatusPill';
 import { applySky } from '@/components/skyTime';
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './globals.css';
+
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
 
 export const metadata: Metadata = {
 	metadataBase: new URL('https://deep-thought.space'),
@@ -12,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
 	return (
-		<html lang="ko" suppressHydrationWarning>
+		<html lang="ko" className={mono.variable} suppressHydrationWarning>
 			<body>
 				<script dangerouslySetInnerHTML={{ __html: `(${applySky.toString()})()` }} />
 				<Sky />
