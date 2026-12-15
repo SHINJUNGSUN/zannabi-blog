@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { JetBrains_Mono } from 'next/font/google';
+import Brand from '@/components/Brand';
 import Sky from '@/components/Sky';
 import StatusPill from '@/components/StatusPill';
 import { applySky } from '@/components/skyTime';
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 			<body>
 				<script dangerouslySetInnerHTML={{ __html: `(${applySky.toString()})()` }} />
 				<Sky />
+				<Brand />
 				<StatusPill />
 				{children}
 			</body>
