@@ -37,7 +37,7 @@ const seoulTime = new Intl.DateTimeFormat('en-GB', {
 function formatMinutes(minutes: number | null) {
 	if (minutes === null) return '--:--';
 	const pad = (n: number) => String(n).padStart(2, '0');
-	return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+	return `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
 }
 
 function kindOf(code: number): Kind {
@@ -186,10 +186,10 @@ export default function StatusPill() {
 						className={styles.range}
 						type="range"
 						min={0}
-						max={1425}
+						max={1440}
 						step={15}
 						value={minutes ?? 0}
-						style={{ '--fill': `${((minutes ?? 0) / 1425) * 100}%` } as CSSProperties}
+						style={{ '--fill': `${((minutes ?? 0) / 1440) * 100}%` } as CSSProperties}
 						aria-label="배경 시각"
 						aria-valuetext={formatMinutes(minutes)}
 						onChange={(e) => setManualMinutes(Number(e.target.value))}
@@ -199,7 +199,7 @@ export default function StatusPill() {
 						<span>06</span>
 						<span>12</span>
 						<span>18</span>
-						<span>24</span>
+						<span>00</span>
 					</div>
 
 					<div className={styles.presets}>
