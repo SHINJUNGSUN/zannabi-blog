@@ -6,8 +6,9 @@ import {lighting} from './light.mjs'
 import {solar} from './climate.mjs'
 import {governor} from './performance.mjs'
 
-const FOCUS = new T.Vector3(0, 5.65, 0)
-const YAW = -0.138, PITCH = 0.427, ZOOM = 1, DISTANCE = 160
+const HOME = {yaw: -0.138, pitch: 0.427, zoom: 1, focus: new T.Vector3(0, 5.65, 0)}
+const DISTANCE = 160
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
 
 function seoul() {
 	const d = new Date(Date.now() + 32400000), m = d.getUTCMonth() + 1
@@ -48,6 +49,10 @@ export function mount(canvas) {
 	const freeze = matchMedia('(prefers-reduced-motion: reduce)').matches
 	const wind = {wet: 0}
 	let world, key = '', time = 0, pixelScale = 1, anim = 0, lastTime = -1, raf = 0, invalidated = true
+	// 현재 카메라와 목표 카메라. 목표 쪽을 바꾸면 매 프레임 부드럽게 따라간다.
+	let yaw = HOME.yaw, pitch = HOME.pitch, zoom = HOME.zoom, dYaw = yaw, dPitch = pitch, dZoom = zoom
+	const focus = HOME.focus.clone(), goal = focus.clone()
+	let span = 86, band = -1
 
 	function apply() {
 		const now = seoul()
@@ -67,33 +72,71 @@ export function mount(canvas) {
 		renderer.shadowMap.needsUpdate = true; invalidated = true
 	}
 
+	function frame() {
+		const aspect = innerWidth / innerHeight
+		span = Math.max(aspect < .7 ? 77 : 86, (innerHeight < 650 ? 63 : 57) * aspect)
+		camera.aspect = aspect
+		camera.fov = 2 * Math.atan(span / (2 * zoom * aspect * DISTANCE)) * 180 / Math.PI
+		camera.updateProjectionMatrix()
+		camera.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(DISTANCE).add(focus)
+		camera.lookAt(focus); camera.updateMatrixWorld()
+	}
+
 	function size() {
 		renderer.setDrawingBufferSize(innerWidth, innerHeight, Math.min(devicePixelRatio, innerWidth < 700 ? 1.3 : 1.65) * pixelScale)
-		const aspect = innerWidth / innerHeight
-		const span = Math.max(aspect < .7 ? 77 : 86, (innerHeight < 650 ? 63 : 57) * aspect)
-		camera.aspect = aspect
-		camera.fov = 2 * Math.atan(span / (2 * ZOOM * aspect * DISTANCE)) * 180 / Math.PI
-		camera.updateProjectionMatrix()
-		camera.position.set(Math.sin(YAW) * Math.cos(PITCH), Math.sin(PITCH), Math.cos(YAW) * Math.cos(PITCH)).multiplyScalar(DISTANCE).add(FOCUS)
-		camera.lookAt(FOCUS); camera.updateMatrixWorld()
-		invalidated = true
+		frame(); invalidated = true
 	}
 
 	function tick(ms) {
 		raf = requestAnimationFrame(tick)
 		const dt = (ms - lastTime) / 1000
 		if (document.hidden || dt < (innerWidth >= 800 ? .015 : .028)) return
-		if (freeze && !invalidated && lastTime >= 0) return
+		const moving = Math.abs(dZoom - zoom) + Math.abs(dYaw - yaw) + Math.abs(dPitch - pitch) + focus.distanceTo(goal) > .0002
+		if (freeze && !moving && !invalidated && lastTime >= 0) return
 		if (!freeze && lastTime > 0) {
 			const next = adapt(dt, pixelScale, innerWidth < 800)
 			if (next !== pixelScale) { pixelScale = next; size() }
 		}
 		invalidated = false; lastTime = ms
+		const k = freeze ? 1 : 1 - Math.exp(-Math.min(dt, .1) * 10)
+		zoom += (dZoom - zoom) * k; yaw += (dYaw - yaw) * k; pitch += (dPitch - pitch) * k; focus.lerp(goal, k)
+		if (!moving) { zoom = dZoom; yaw = dYaw; pitch = dPitch; focus.copy(goal) }
+		frame()
+		const next = zoom < 1.55 ? 0 : zoom < 3.2 ? 1 : 2
+		if (band !== next) { band = next; renderer.shadowMap.needsUpdate = true }
 		if (!freeze) anim += Math.min(dt, .1)
 		world.wind.step(anim, wind)
-		world.update(anim, ZOOM, camera, renderer.shadowMap.needsUpdate, pixelScale, time, freeze)
-		draw(scene, camera, world.dusk.value, pixelScale, ZOOM)
+		world.update(anim, zoom, camera, renderer.shadowMap.needsUpdate, pixelScale, time, freeze)
+		draw(scene, camera, world.dusk.value, pixelScale, zoom)
 	}
+
+	// 원본 app.mjs의 조작: 드래그 회전, 오른쪽 버튼·Shift 드래그 이동, 두 손가락 확대, 휠 확대
+	const magnify = f => { dZoom = clamp(dZoom * f, .6, 24) }
+	const fingers = new Map()
+	let dragged = false, pan = false
+	const gap = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y) }
+	const onWheel = e => { e.preventDefault(); magnify(Math.exp(-e.deltaY * .0012)) }
+	const onMenu = e => e.preventDefault()
+	const onDown = e => {
+		canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, e)
+		dragged = fingers.size > 1; pan = e.button === 2 || e.shiftKey
+	}
+	const onMove = e => {
+		const p = fingers.get(e.pointerId)
+		if (!p) return
+		const dx = e.x - p.x, dy = e.y - p.y, old = fingers.size === 2 ? gap() : 0
+		if (!dragged && Math.hypot(dx, dy) < 3) return
+		dragged = true; fingers.set(e.pointerId, e)
+		if (old) magnify(gap() / old)
+		else if (pan) {
+			const f = span / innerWidth / zoom
+			goal.x -= f * (dx * Math.cos(yaw) + dy * Math.sin(yaw)); goal.z += f * (dx * Math.sin(yaw) - dy * Math.cos(yaw))
+			goal.clamp(new T.Vector3(-34, -4, -24), new T.Vector3(34, 27, 24))
+		} else { dYaw -= dx * .007; dPitch = clamp(dPitch + dy * .006, .12, 1.48) }
+	}
+	const onUp = e => fingers.delete(e.pointerId)
+	const listeners = [['wheel', onWheel, {passive: false}], ['contextmenu', onMenu], ['pointerdown', onDown], ['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onUp]]
+	for (const [type, fn, opt] of listeners) canvas.addEventListener(type, fn, opt)
 
 	const onVisible = () => { invalidated = true; lastTime = performance.now() }
 	size(); apply(); raf = requestAnimationFrame(tick)
@@ -102,8 +145,12 @@ export function mount(canvas) {
 	document.addEventListener('visibilitychange', onVisible)
 
 	return {
+		zoomIn() { magnify(1.28) },
+		zoomOut() { magnify(.78) },
+		reset() { dYaw = yaw + Math.atan2(Math.sin(HOME.yaw - yaw), Math.cos(HOME.yaw - yaw)); dPitch = HOME.pitch; dZoom = HOME.zoom; goal.copy(HOME.focus) },
 		dispose() {
 			cancelAnimationFrame(raf); clearInterval(clock)
+			for (const [type, fn] of listeners) canvas.removeEventListener(type, fn)
 			removeEventListener('resize', size)
 			document.removeEventListener('visibilitychange', onVisible)
 			if (world) dispose(world.root)

@@ -6,6 +6,70 @@
 	height: 100%;
 }
 
+.stage {
+	touch-action: none;
+	cursor: grab;
+}
+
+.stage:active {
+	cursor: grabbing;
+}
+
 .still {
 	object-fit: contain;
+}
+
+.tools {
+	position: fixed;
+	left: 16px;
+	bottom: 16px;
+	z-index: 10;
+	display: flex;
+	gap: 2px;
+	padding: 3px;
+	border: 1px solid rgba(38, 47, 46, 0.08);
+	border-radius: 999px;
+	background: rgba(255, 250, 238, 0.86);
+	backdrop-filter: blur(10px);
+	color: #262f2e;
+}
+
+.tools button {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+	transition: background-color 0.2s ease;
+}
+
+.tools button:hover {
+	background: rgba(38, 47, 46, 0.08);
+}
+
+.tools button:focus-visible {
+	outline: 2px solid #d89a2e;
+	outline-offset: 1px;
+}
+
+.tools svg {
+	width: 18px;
+	height: 18px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+@media (max-width: 480px) {
+	.tools {
+		left: 12px;
+		bottom: 12px;
+	}
 }
