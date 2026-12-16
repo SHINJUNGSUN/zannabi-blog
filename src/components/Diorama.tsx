@@ -1,33 +1,39 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { subscribeSky } from './skyState';
 import styles from './Diorama.module.css';
 
-type Scene = { zoomIn(): void; zoomOut(): void; reset(): void; dispose(): void };
-type SceneModule = { mount(canvas: HTMLCanvasElement): Scene | null };
+type Scene = { setSky(hours: number, weatherCode: number | null): void; zoomIn(): void; zoomOut(): void; reset(): void; dispose(): void };
+type SceneModule = { mount(canvas: HTMLCanvasElement, fx: HTMLCanvasElement): Scene | null };
 
 const SCENE_URL = '/diorama/scene.mjs';
 
 export default function Diorama() {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
+	const fxRef = useRef<HTMLCanvasElement>(null);
 	const [scene, setScene] = useState<Scene | null>(null);
 	const [failed, setFailed] = useState(false);
 
 	useEffect(() => {
 		let mounted: Scene | null = null;
+		let unsubscribe = () => {};
 		let cancelled = false;
 		import(/* webpackIgnore: true */ /* turbopackIgnore: true */ SCENE_URL)
 			.then(({ mount }: SceneModule) => {
-				if (cancelled || !canvasRef.current) return;
-				mounted = mount(canvasRef.current);
-				if (mounted) setScene(mounted);
-				else setFailed(true);
+				if (cancelled || !canvasRef.current || !fxRef.current) return;
+				mounted = mount(canvasRef.current, fxRef.current);
+				if (!mounted) return setFailed(true);
+				const scene = mounted;
+				unsubscribe = subscribeSky(({ minutes, weatherCode }) => scene.setSky(minutes / 60, weatherCode));
+				setScene(scene);
 			})
 			.catch(() => {
 				if (!cancelled) setFailed(true);
 			});
 		return () => {
 			cancelled = true;
+			unsubscribe();
 			mounted?.dispose();
 			setScene(null);
 		};
@@ -41,6 +47,7 @@ export default function Diorama() {
 	return (
 		<>
 			<canvas ref={canvasRef} className={styles.stage} aria-label="서울 3D 디오라마" />
+			<canvas ref={fxRef} className={styles.fx} aria-hidden="true" />
 			{scene && (
 				<div className={styles.tools} role="group" aria-label="디오라마 보기 조절">
 					<button type="button" onClick={() => scene.zoomOut()} aria-label="축소">

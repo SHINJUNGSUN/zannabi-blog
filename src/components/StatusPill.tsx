@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { applySky } from './skyTime';
+import { publishSky } from './skyState';
 import styles from './StatusPill.module.css';
 
 type Weather = {
@@ -98,6 +99,11 @@ export default function StatusPill() {
 	useEffect(() => {
 		if (minutes !== null) applySky(minutes);
 	}, [minutes]);
+
+	const weatherCode = weather?.code ?? null;
+	useEffect(() => {
+		if (minutes !== null) publishSky({ minutes, weatherCode });
+	}, [minutes, weatherCode]);
 
 	useEffect(() => {
 		if (!open) return;

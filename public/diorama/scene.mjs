@@ -5,6 +5,7 @@ import {lens} from './lens.mjs'
 import {lighting} from './light.mjs'
 import {solar} from './climate.mjs'
 import {governor} from './performance.mjs'
+import {precipitation} from './sky.mjs'
 
 const HOME = {yaw: -0.138, pitch: 0.427, zoom: 1, focus: new T.Vector3(0, 5.65, 0)}
 const DISTANCE = 160
@@ -18,6 +19,12 @@ function seoul() {
 	}
 }
 
+// Open-Meteo weather_code를 원본 climate.mjs의 decode()와 같은 이름으로 바꾼다.
+function weatherOf(w) {
+	if (!Number.isFinite(w)) return 'clear'
+	return w <= 1 ? 'clear' : w <= 3 ? 'cloud' : w <= 48 ? 'fog' : w >= 95 ? 'storm' : (w >= 71 && w <= 77) || w === 85 || w === 86 ? 'snow' : 'rain'
+}
+
 function dispose(g) {
 	const geos = new Set()
 	g.traverse(m => {
@@ -29,8 +36,8 @@ function dispose(g) {
 	geos.forEach(m => m.dispose())
 }
 
-// canvas에 디오라마를 그린다. WebGL을 못 쓰면 null을 돌려준다.
-export function mount(canvas) {
+// canvas에 디오라마를, fx에 비·눈을 그린다. WebGL을 못 쓰면 null을 돌려준다.
+export function mount(canvas, fx) {
 	let renderer
 	const scene = new T.Scene(), camera = new T.PerspectiveCamera(20, 1, 1, 450)
 	const hemi = new T.HemisphereLight(0xfff8fc, 0xd0c0d4, 1.74), sun = new T.DirectionalLight(0xffdeb2, 2.18)
@@ -48,27 +55,28 @@ export function mount(canvas) {
 	const draw = lens(renderer), illuminate = lighting(scene, hemi, sun, renderer), adapt = governor()
 	const freeze = matchMedia('(prefers-reduced-motion: reduce)').matches
 	const wind = {wet: 0}
-	let world, key = '', time = 0, pixelScale = 1, anim = 0, lastTime = -1, raf = 0, invalidated = true
+	let world, key = '', time = seoul().time, weather = 'clear', pixelScale = 1, anim = 0, lastTime = -1, raf = 0, invalidated = true
 	// 현재 카메라와 목표 카메라. 목표 쪽을 바꾸면 매 프레임 부드럽게 따라간다.
 	let yaw = HOME.yaw, pitch = HOME.pitch, zoom = HOME.zoom, dYaw = yaw, dPitch = pitch, dZoom = zoom
 	const focus = HOME.focus.clone(), goal = focus.clone()
 	let span = 86, band = -1
 
 	function apply() {
-		const now = seoul()
-		time = now.time
+		const {season} = seoul(), snow = weather === 'snow'
 		const day = solar(time, new Date()), night = day.elevation < -.105
-		const next = [now.season, night].join()
+		wind.wet = weather === 'storm' ? 1 : weather === 'rain' ? .64 : 0
+		const next = [season, night, snow].join()
 		if (key !== next) {
 			if (world) { scene.remove(world.root); dispose(world.root); for (const d of world.details) { d.high.dispose(); d.low.dispose(); d.mid.dispose() } }
-			world = city(now.season, night, false); scene.add(world.root)
+			world = city(season, night, snow); scene.add(world.root)
 			world.root.userData.visitSeed = Math.floor(Math.random() * 4294967296)
 			world.root.userData.eventPreview = null
 			const atlas = world.root.children.find(m => m.userData.print === 0)?.material.map
 			if (atlas) atlas.onUpdate = () => { invalidated = true }
 			key = next
 		}
-		world.wind.step(anim, wind, freeze); illuminate(time, 'clear', world, day)
+		world.wind.step(anim, wind, freeze); illuminate(time, weather, world, day)
+		scene.fog = weather === 'fog' ? new T.Fog(0xb4bfcc, 129, 215) : wind.wet ? new T.Fog(0x9ba9bf, 155, 280) : null
 		renderer.shadowMap.needsUpdate = true; invalidated = true
 	}
 
@@ -84,6 +92,7 @@ export function mount(canvas) {
 
 	function size() {
 		renderer.setDrawingBufferSize(innerWidth, innerHeight, Math.min(devicePixelRatio, innerWidth < 700 ? 1.3 : 1.65) * pixelScale)
+		fx.width = innerWidth; fx.height = innerHeight
 		frame(); invalidated = true
 	}
 
@@ -108,6 +117,8 @@ export function mount(canvas) {
 		world.wind.step(anim, wind)
 		world.update(anim, zoom, camera, renderer.shadowMap.needsUpdate, pixelScale, time, freeze)
 		draw(scene, camera, world.dusk.value, pixelScale, zoom)
+		fx.style.visibility = focus.y < -.48 ? 'hidden' : ''
+		precipitation(fx, anim, Math.min(dt, .1), weather, wind, yaw, freeze)
 	}
 
 	// 원본 app.mjs의 조작: 드래그 회전, 오른쪽 버튼·Shift 드래그 이동, 두 손가락 확대, 휠 확대
@@ -140,16 +151,21 @@ export function mount(canvas) {
 
 	const onVisible = () => { invalidated = true; lastTime = performance.now() }
 	size(); apply(); raf = requestAnimationFrame(tick)
-	const clock = setInterval(apply, 60000)
 	addEventListener('resize', size)
 	document.addEventListener('visibilitychange', onVisible)
 
 	return {
 		zoomIn() { magnify(1.28) },
 		zoomOut() { magnify(.78) },
+		// 시각(0~24시)과 Open-Meteo weather_code를 받아 조명·밤 불빛·비를 바꾼다.
+		setSky(hours, weatherCode) {
+			const next = weatherOf(weatherCode)
+			if (hours === time && next === weather) return
+			time = hours; weather = next; apply()
+		},
 		reset() { dYaw = yaw + Math.atan2(Math.sin(HOME.yaw - yaw), Math.cos(HOME.yaw - yaw)); dPitch = HOME.pitch; dZoom = HOME.zoom; goal.copy(HOME.focus) },
 		dispose() {
-			cancelAnimationFrame(raf); clearInterval(clock)
+			cancelAnimationFrame(raf)
 			for (const [type, fn] of listeners) canvas.removeEventListener(type, fn)
 			removeEventListener('resize', size)
 			document.removeEventListener('visibilitychange', onVisible)
