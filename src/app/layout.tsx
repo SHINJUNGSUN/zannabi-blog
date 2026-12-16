@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { JetBrains_Mono } from 'next/font/google';
 import Brand from '@/components/Brand';
+import MenuBar from '@/components/MenuBar';
 import Sky from '@/components/Sky';
 import StatusPill from '@/components/StatusPill';
 import { applySky } from '@/components/skyTime';
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 				<Sky />
 				<Brand />
 				<StatusPill />
+				<MenuBar />
 				{children}
 			</body>
 		</html>

@@ -73,9 +73,9 @@
 	stroke-linejoin: round;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
 	.tools {
 		left: 12px;
-		bottom: 12px;
+		bottom: 68px;
 	}
 }
