@@ -1,3 +1,9 @@
+import Diorama from '@/components/Diorama';
+
 export default function Home() {
-	return <main />;
+	return (
+		<main>
+			<Diorama />
+		</main>
+	);
 }

@@ -13,8 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     // 원본 디오라마에서 옮겨 온 장면 모듈
-    "src/components/seoul/*.mjs",
-    "!src/components/seoul/stage.mjs",
+    "public/diorama/*.mjs",
+    "!public/diorama/scene.mjs",
   ]),
 ]);
 
