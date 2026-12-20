@@ -23,17 +23,22 @@ function frontmatter(text: string) {
 }
 
 export function getPosts(): PostMeta[] {
-	return readdirSync(DIR)
-		.filter((name) => name.endsWith('.md'))
-		.map((name) => {
-			const data = frontmatter(readFileSync(path.join(DIR, name), 'utf8'));
-			return {
+	return (
+		readdirSync(DIR)
+			.filter((name) => name.endsWith('.md'))
+			.map((name) => ({
+				name,
+				data: frontmatter(readFileSync(path.join(DIR, name), 'utf8')),
+			}))
+			// draft: true 인 글은 목록에 올리지 않는다.
+			.filter(({ data }) => data.draft !== 'true')
+			.map(({ name, data }) => ({
 				slug: name.replace(/\.md$/, ''),
 				title: data.title ?? name,
 				description: data.description ?? '',
 				pubDate: data.pubDate ?? '',
 				category: data.category,
-			};
-		})
-		.sort((a, b) => b.pubDate.localeCompare(a.pubDate));
+			}))
+			.sort((a, b) => b.pubDate.localeCompare(a.pubDate))
+	);
 }

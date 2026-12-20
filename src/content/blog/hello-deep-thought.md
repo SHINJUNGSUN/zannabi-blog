@@ -2,6 +2,7 @@
 title: 'Deep Thought를 시작합니다'
 description: '만들고 배운 것들을 기록하기 위한 첫 글'
 pubDate: '2026-12-14'
+draft: true
 ---
 
 만들고 배운 것들을 기록하기 위해 블로그를 열었습니다.
