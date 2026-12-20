@@ -9,8 +9,10 @@
 <style>
 	* { box-sizing: border-box }
 	html, body, main, canvas { margin: 0; width: 100%; height: 100%; display: block }
-	body { background: #101225; color: #fff6e0; font: 15px system-ui, sans-serif; overflow: hidden }
-	#waiting:not([hidden]) { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at center, #22283f, #0c0d19) }
+	/* 블로그의 하늘 배경이 비치도록 바탕을 투명하게 둔다. 모형 스크립트도 하늘 픽셀을 투명으로 내보낸다. */
+	html, body { background: transparent }
+	body { color: #fff6e0; font: 15px system-ui, sans-serif; overflow: hidden }
+	#waiting:not([hidden]) { position: absolute; inset: 0; display: grid; place-items: center; background: transparent }
 	#progress { color: #d4c7b4; font-size: 13px }
 	/* 블로그 화면이 자체 알약과 버튼을 쓰므로 모형의 시계와 조작 바는 숨긴다. */
 	#seoul-clock, .j-view, .tip { display: none !important }

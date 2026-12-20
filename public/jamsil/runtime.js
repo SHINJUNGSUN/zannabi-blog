@@ -2879,7 +2879,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             #include <colorspace_fragment>
           }`
       }));
-      felt.name='보랏빛 펠트';felt.position.y=-8.55;felt.rotation.x=-PI/2;root.add(felt);
+      felt.name='보랏빛 펠트';felt.position.y=-8.55;felt.rotation.x=-PI/2;// 블로그: 하늘 배경 위에 띄우려고 펠트 바닥은 넣지 않는다.
     }
     return dark=>{night.value=dark;wood.emissive.setRGB(.016,.005,.002).multiplyScalar(dark)};
   };
@@ -11052,7 +11052,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           // Restrained fixed grain breaks up large gradients without flicker.
           float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
           col+=grain*.011*sqrt(col);
-          gl_FragColor=vec4(col,1.);
+          float alpha=dist>far*.98?0.:1.;
+          gl_FragColor=vec4(col*alpha,alpha);
           #include <colorspace_fragment>
         }
       `
@@ -11787,7 +11788,7 @@ window.fitSeoul=function(camera,w,h){
       (window.navigator?.deviceMemory??8)<=4);
     const measure=jamsil&&query.get('perf')==='1';
     const loadStart=measure?performance.now():0;
-    const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+    const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'high-performance'});
     renderer.localClippingEnabled=true;
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
     renderer.shadowMap.autoUpdate=false;
