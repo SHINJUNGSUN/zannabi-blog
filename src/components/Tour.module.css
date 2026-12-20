@@ -121,7 +121,6 @@
 .exit,
 .picker,
 .lens,
-.save,
 .arrows button {
 	min-height: 42px;
 	border: 1px solid #ffedd52e;
@@ -314,26 +313,8 @@
 	background: #fff3e141;
 }
 
-.tour .save {
-	width: 44px;
-	height: 44px;
-	margin-left: auto;
-	border: 1px solid #ffedd52e;
-}
-
 .tour button:hover:not(:disabled) {
 	color: var(--gold);
-}
-
-.note {
-	position: absolute;
-	top: calc(100% + 10px);
-	right: var(--frame);
-	padding: 6px 12px;
-	border-radius: 60px;
-	background: var(--lens);
-	color: var(--gold);
-	font-size: 13px;
 }
 
 .arrows {
@@ -418,28 +399,6 @@
 	color: #efe4ed;
 	font-size: clamp(13px, 1.4vw, 18px);
 	line-height: 1.52;
-}
-
-.tour .target {
-	flex-shrink: 0;
-	min-height: 42px;
-	padding: 0 17px;
-	background: var(--gold);
-	color: #34243d;
-	font-weight: 650;
-	text-shadow: none;
-	pointer-events: auto;
-}
-
-.tour .target:hover:not(:disabled) {
-	background: #ffe6ba;
-	color: #261a2c;
-}
-
-.tour .target[aria-pressed='true'] {
-	border: 1px solid #ffe1b969;
-	background: #49374e;
-	color: #fffaf3;
 }
 
 .strip {
@@ -598,19 +557,6 @@
 		margin-top: 10px;
 		font-size: 14px;
 		line-height: 1.5;
-	}
-
-	.tour .target {
-		grid-area: 1 / 2 / 3 / 3;
-		min-height: 44px;
-		gap: 5px;
-		padding-inline: 12px;
-		font-size: 13px;
-	}
-
-	.target svg {
-		width: 16px;
-		height: 16px;
 	}
 
 	.strip {

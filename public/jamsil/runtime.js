@@ -11834,7 +11834,7 @@ window.fitSeoul=function(camera,w,h){
       const mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*t*(t*(t*6-15)+10);
       const logmix=(a,b,t)=>Math.exp(mix(Math.log(a),Math.log(b),t)),wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));
       const motion=matchMedia('(prefers-reduced-motion: reduce)');
-      let pose=['home',1,0,0,0,0],current=null,route=null,modeChange=false,dirty=true,focus=null,capture=null,flying=false;
+      let pose=['home',1,0,0,0,0],current=null,route=null,modeChange=false,dirty=true,focus=null,flying=false;
       function targetFor(input,w,h){
         const aspect=w/h,[id,zoom,px,py,da,dp]=input,atHome=id==='home',mobile=w<=660;
         const [,dest,p0,a0,sw,sh,eye,frustum]=views[atHome?'jamsil':id];
@@ -11939,7 +11939,6 @@ window.fitSeoul=function(camera,w,h){
           pose=next;dirty=true;
         },
         frame(rect){focus=rect;dirty=true},
-        photo(callback){capture=callback},
         onflying:null
       };
       return {
@@ -11964,8 +11963,7 @@ window.fitSeoul=function(camera,w,h){
           notify(!!route);
           applyPose(current,w,h);
           return true;
-        },
-        shot(){const c=capture;capture=null;return c}
+        }
       };
     })();
     let elapsed=0,frames=0,quality=1,slow=0,constrained=false;
@@ -12042,8 +12040,6 @@ window.fitSeoul=function(camera,w,h){
       if(shadowDue){renderer.shadowMap.needsUpdate=true;lastShadow=effectTime}
       if(lens)lens(scene,aim,night,cache,refresh||moving);
       else renderer.render(scene,camera);
-      const shot=blog.shot();
-      if(shot)try{canvas.toBlob(shot,'image/png')}catch{shot(null)}
       probe?.tick(now,time);
       if(!document.hidden&&dt>0){
         if(!frames)elapsed=now;

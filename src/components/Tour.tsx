@@ -17,8 +17,6 @@ type Controls = {
 	step: (n: number) => void;
 	adjust: (n: number) => void;
 	home: () => void;
-	find: () => void;
-	save: () => void;
 };
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -131,9 +129,6 @@ export default function Tour({ api, open, flying, onClose }: Props) {
 	const [places, setPlaces] = useState<Place[]>(FEATURED);
 	const [index, setIndex] = useState(0);
 	const [zoom, setZoom] = useState(1);
-	const [detail, setDetail] = useState(false);
-	const [note, setNote] = useState('');
-	const [saving, setSaving] = useState(false);
 
 	useEffect(() => {
 		closeRef.current = onClose;
@@ -151,7 +146,6 @@ export default function Tour({ api, open, flying, onClose }: Props) {
 			y = 0.5,
 			yaw = 0,
 			pitch = 0,
-			detail = false,
 			active = false;
 		let last: { id: string; pose: number[] } | null = null;
 		let stop = () => {};
@@ -170,7 +164,6 @@ export default function Tour({ api, open, flying, onClose }: Props) {
 			multi: boolean;
 		} | null = null;
 		let prior: { t: number; x: number; y: number } | null = null;
-		let noteTimer = 0;
 
 		const send = (animated: boolean) => {
 			stop();
@@ -199,13 +192,11 @@ export default function Tour({ api, open, flying, onClose }: Props) {
 			y = clamp(y, py, 1 - py);
 			send(animated);
 			setZoom(z);
-			setDetail(detail);
 		};
 		const reset = () => {
 			z = 1;
 			x = y = 0.5;
 			yaw = pitch = 0;
-			detail = false;
 		};
 		const select = (i: number) => {
 			index = (i + list.length) % list.length;
@@ -220,7 +211,6 @@ export default function Tour({ api, open, flying, onClose }: Props) {
 			x += (fx - 0.5) * Math.min(1, (a * 9) / 16) * (1 / old - 1 / z);
 			y += (fy - 0.5) * Math.min(1, 16 / 9 / a) * (1 / old - 1 / z);
 			if (z === 1) x = y = 0.5;
-			detail = false;
 			move(animated);
 		};
 		const home = () => {
@@ -228,35 +218,6 @@ export default function Tour({ api, open, flying, onClose }: Props) {
 			move();
 		};
 		const adjust = (n: number) => zoomTo(Math.round((z + n * 0.5) * 10) / 10);
-		const find = () => {
-			if (detail) return home();
-			const p = list[index];
-			const narrow = p.id === 'passage' && stage.clientWidth <= 660;
-			z = p.zoom;
-			x = p.x;
-			y = narrow ? 0.49 : p.y;
-			yaw = pitch = 0;
-			detail = true;
-			move();
-		};
-		const save = () => {
-			const scene = api();
-			if (!scene) return;
-			setSaving(true);
-			scene.photo((blob) => {
-				setSaving(false);
-				if (blob) {
-					const a = document.createElement('a');
-					a.href = URL.createObjectURL(blob);
-					a.download = `Deep-Thought-${list[index].id}.png`;
-					a.click();
-					setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-				}
-				setNote(blob ? '사진을 담았어요' : '사진을 만들 수 없어요');
-				clearTimeout(noteTimer);
-				noteTimer = window.setTimeout(() => setNote(''), 1900);
-			});
-		};
 		const show = (on: boolean) => {
 			active = on;
 			stop();
@@ -318,7 +279,6 @@ export default function Tour({ api, open, flying, onClose }: Props) {
 				x = drag.x - dx / (Math.max(w, (h * 16) / 9) * z);
 				y = drag.y - dy / (Math.max(h, (w * 9) / 16) * z);
 			}
-			if (Math.abs(dx) + Math.abs(dy) > 5 || p.dist) detail = false;
 			move(false);
 		};
 		const up = (e: PointerEvent) => {
@@ -378,13 +338,10 @@ export default function Tour({ api, open, flying, onClose }: Props) {
 			step: (n) => select(index + n),
 			adjust,
 			home,
-			find,
-			save,
 		};
 
 		return () => {
 			stop();
-			clearTimeout(noteTimer);
 			observer.disconnect();
 			document.removeEventListener('keydown', keys);
 			stage.removeEventListener('pointerdown', down);
@@ -425,17 +382,6 @@ export default function Tour({ api, open, flying, onClose }: Props) {
 						+
 					</button>
 				</div>
-				<button type="button" className={styles.save} onClick={() => ctl.current?.save()} disabled={saving} aria-label="지금 화면을 사진으로 저장">
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-						<circle cx="12" cy="13" r="3.5" />
-					</svg>
-				</button>
-				{note && (
-					<span className={styles.note} role="status">
-						{note}
-					</span>
-				)}
 			</div>
 
 			<div className={styles.arrows}>
@@ -463,13 +409,6 @@ export default function Tour({ api, open, flying, onClose }: Props) {
 					<h2>{place.title}</h2>
 					<p>{place.text}</p>
 				</div>
-				<button type="button" className={styles.target} onClick={() => ctl.current?.find()} aria-pressed={detail}>
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<circle cx="11" cy="11" r="6" />
-						<path d={detail ? 'm20 20-4.2-4.2M8.5 11h5' : 'm20 20-4.2-4.2M8.5 11h5M11 8.5v5'} />
-					</svg>
-					<span>{detail ? '원래 구도' : `${place.detail} 확대`}</span>
-				</button>
 			</div>
 
 			<div className={styles.strip}>
