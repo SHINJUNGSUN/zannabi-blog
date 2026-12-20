@@ -56,7 +56,7 @@ export default function PostRail({ posts }: { posts: PostMeta[] }) {
 			<ul className={styles.list}>
 				{found.slice(0, SHOWN).map((p) => (
 					<li key={p.slug}>
-						<Link href="/blog" className={styles.entry}>
+						<Link href={`/blog/${p.slug}`} className={styles.entry}>
 							<strong>{p.title}</strong>
 							<span>
 								{p.category ? `${p.category} · ` : ''}

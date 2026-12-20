@@ -209,7 +209,7 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 	}, [api]);
 
 	return (
-		<div className={`${styles.home} ${tour || returning ? styles.away : ''}`}>
+		<div className={`${styles.home} ${tour || returning ? styles.away : ''}`} data-home>
 			<iframe ref={frameRef} className={`${styles.stage} ${ready ? styles.shown : ''}`} title="잠실 3D 디오라마" tabIndex={-1} aria-hidden="true" />
 			<div ref={viewRef} className={styles.view} role="img" aria-label="롯데월드타워와 석촌호수, 매직아일랜드가 있는 잠실 모형. 끌어서 돌리고 휠로 확대할 수 있어요." />
 
