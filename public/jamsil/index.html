@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>잠실 · 석촌호수 · Deep Thought</title>
+<link rel="icon" href="data:,">
+<style>
+	* { box-sizing: border-box }
+	html, body, main, canvas { margin: 0; width: 100%; height: 100%; display: block }
+	body { background: #101225; color: #fff6e0; font: 15px system-ui, sans-serif; overflow: hidden }
+	#waiting:not([hidden]) { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at center, #22283f, #0c0d19) }
+	#progress { color: #d4c7b4; font-size: 13px }
+	/* 블로그 화면이 자체 알약과 버튼을 쓰므로 모형의 시계와 조작 바는 숨긴다. */
+	#seoul-clock, .j-view, .tip { display: none !important }
+</style>
+</head>
+<body>
+<main id="stage">
+	<canvas id="world" data-jamsil="1" data-view="jamsil" role="img" aria-label="롯데월드타워와 석촌호수, 매직아일랜드가 있는 잠실 미니어처"></canvas>
+	<div id="waiting" role="status"><span id="progress">잠실을 준비하고 있어요</span></div>
+</main>
+<script src="./runtime.js"></script>
+</body>
+</html>

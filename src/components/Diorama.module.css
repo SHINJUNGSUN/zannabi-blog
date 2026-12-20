@@ -1,28 +1,11 @@
-.stage,
-.fx,
-.still {
+.stage {
 	position: fixed;
 	inset: 0;
+	display: block;
 	width: 100%;
 	height: 100%;
-}
-
-.stage {
-	touch-action: none;
-	cursor: grab;
-}
-
-.stage:active {
-	cursor: grabbing;
-}
-
-.fx {
-	pointer-events: none;
-	opacity: 0.75;
-}
-
-.still {
-	object-fit: contain;
+	border: 0;
+	background: #101225;
 }
 
 .tools {
