@@ -1,5 +1,5 @@
 // 우측 알약(StatusPill)이 정한 시각과 날씨를 디오라마로 전한다.
-export type SkyState = { minutes: number; weatherCode: number | null };
+export type SkyState = { minutes: number };
 
 let current: SkyState | null = null;
 const listeners = new Set<(state: SkyState) => void>();

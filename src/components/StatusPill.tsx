@@ -100,10 +100,9 @@ export default function StatusPill() {
 		if (minutes !== null) applySky(minutes);
 	}, [minutes]);
 
-	const weatherCode = weather?.code ?? null;
 	useEffect(() => {
-		if (minutes !== null) publishSky({ minutes, weatherCode });
-	}, [minutes, weatherCode]);
+		if (minutes !== null) publishSky({ minutes });
+	}, [minutes]);
 
 	useEffect(() => {
 		if (!open) return;
@@ -143,7 +142,7 @@ export default function StatusPill() {
 
 	return (
 		<div className={styles.wrap} ref={ref}>
-			<div className={styles.pill} aria-label="서울의 날씨와 시각">
+			<div className={styles.pill} role="group" aria-label="서울의 날씨와 시각">
 				{weather && <WeatherIcon kind={kindOf(weather.code)} isDay={weather.isDay} />}
 				<span>{weather ? `${weather.temp}°C` : '--°C'}</span>
 				<span className={styles.place}>SEOUL</span>

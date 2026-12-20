@@ -40,13 +40,14 @@ function PlacePicker({ places, index, onPick }: { places: Place[]; index: number
 		return () => document.removeEventListener('pointerdown', away);
 	}, [open]);
 
-	useEffect(() => {
-		listRef.current?.querySelector<HTMLElement>(`[data-i="${hover}"]`)?.scrollIntoView({ block: 'nearest' });
-	}, [hover]);
-
 	const toggle = () => {
 		setHover(index);
 		setOpen((o) => !o);
+	};
+	// 키보드로 옮길 때만 목록을 스크롤한다. 마우스를 올릴 때 스크롤하면 목록이 밀린다.
+	const go = (i: number) => {
+		setHover(i);
+		listRef.current?.querySelector<HTMLElement>(`[data-i="${i}"]`)?.scrollIntoView({ block: 'nearest' });
 	};
 	const pick = (i: number) => {
 		onPick(i);
@@ -58,10 +59,10 @@ function PlacePicker({ places, index, onPick }: { places: Place[]; index: number
 		if (e.key === 'Escape' && open) setOpen(false);
 		else if (e.key in move) {
 			if (!open) return toggle();
-			setHover((h) => (h + move[e.key] + places.length) % places.length);
+			go((hover + move[e.key] + places.length) % places.length);
 		} else if ((e.key === 'Enter' || e.key === ' ') && open) pick(hover);
-		else if (e.key === 'Home' && open) setHover(0);
-		else if (e.key === 'End' && open) setHover(places.length - 1);
+		else if (e.key === 'Home' && open) go(0);
+		else if (e.key === 'End' && open) go(places.length - 1);
 		else if (!(open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight'))) return;
 		e.preventDefault();
 		e.stopPropagation();
@@ -86,19 +87,23 @@ function PlacePicker({ places, index, onPick }: { places: Place[]; index: number
 		</li>
 	);
 
+	const current = label(places[index] ?? FEATURED[0]);
+
 	return (
 		<div ref={rootRef} className={styles.picker} onKeyDown={keys}>
 			<button
 				type="button"
+				role="combobox"
 				className={styles.pickerButton}
 				onClick={toggle}
 				aria-haspopup="listbox"
 				aria-expanded={open}
 				aria-controls={`${id}-list`}
-				aria-label={`장소 고르기, 지금 ${label(places[index] ?? FEATURED[0])}`}
+				aria-activedescendant={open ? `${id}-${hover}` : undefined}
+				aria-label={`장소 고르기, 지금 ${current}`}
 			>
 				<span className={styles.pickerNo}>{pad(index + 1)}</span>
-				<span className={styles.pickerName}>{label(places[index] ?? FEATURED[0])}</span>
+				<span className={styles.pickerName}>{current}</span>
 				<svg viewBox="0 0 24 24" aria-hidden="true">
 					<path d="m7 10 5 5 5-5" />
 				</svg>
@@ -125,6 +130,7 @@ function PlacePicker({ places, index, onPick }: { places: Place[]; index: number
 export default function Tour({ api, open, flying, onClose }: Props) {
 	const stageRef = useRef<HTMLDivElement>(null);
 	const ctl = useRef<Controls | null>(null);
+	const exitRef = useRef<HTMLButtonElement>(null);
 	const closeRef = useRef(onClose);
 	const [places, setPlaces] = useState<Place[]>(FEATURED);
 	const [index, setIndex] = useState(0);
@@ -355,15 +361,16 @@ export default function Tour({ api, open, flying, onClose }: Props) {
 
 	useEffect(() => {
 		ctl.current?.show(open);
+		if (open) exitRef.current?.focus({ preventScroll: true });
 	}, [open]);
 
 	const place = places[index] ?? FEATURED[0];
 	return (
-		<section className={styles.tour} data-open={open} data-flying={flying} aria-label="잠실 둘러보기" aria-hidden={!open} inert={!open}>
+		<section className={styles.tour} data-open={open} data-flying={flying} aria-label="잠실 둘러보기" inert={!open}>
 			<div ref={stageRef} className={styles.stage} role="img" aria-label={place.title} />
 
 			<div className={styles.top}>
-				<button type="button" className={styles.exit} onClick={onClose}>
+				<button ref={exitRef} type="button" className={styles.exit} onClick={onClose}>
 					<Mark size={23} />
 					<svg viewBox="0 0 24 24" aria-hidden="true">
 						<path d="m15 6-6 6 6 6" />

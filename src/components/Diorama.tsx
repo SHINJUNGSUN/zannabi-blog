@@ -25,6 +25,8 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 	const [flying, setFlying] = useState(false);
 	const [returning, setReturning] = useState(false);
 	const viewRef = useRef<HTMLDivElement>(null);
+	const openRef = useRef<HTMLButtonElement>(null);
+	const focusBack = useRef(false);
 	// 홈 구도: [배율, 좌우 회전, 위아래 기울기]
 	const pose = useRef([...HOME]);
 	const stopTween = useRef(() => {});
@@ -39,19 +41,24 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 		let reveal = 0;
 		const start = performance.now();
 
+		// 모형 스크립트는 WebGL 복구나 계절이 바뀔 때 스스로 새로고침하므로 로드마다 다시 연결한다.
 		const onLoad = () => {
+			observer?.disconnect();
+			unsubscribe();
 			const doc = frame.contentDocument;
 			const waiting = doc?.getElementById('waiting');
 			if (!doc || !waiting) return;
+			let wired = false;
 			// 모형이 준비되면 #waiting을 숨기고, 실패하면 #progress에 안내 문구를 쓴다.
 			const check = () => {
-				// 캐시로 금방 준비돼도 로딩 화면이 번쩍 지나가지 않게 잠깐 보여 준다.
-				if (waiting.hidden && !reveal) {
+				if (waiting.hidden && !wired) {
+					wired = true;
 					const scene = api();
 					if (scene) scene.onflying = setFlying;
 					window.dispatchEvent(new Event('resize'));
+					// 캐시로 금방 준비돼도 로딩 화면이 번쩍 지나가지 않게 잠깐 보여 준다.
+					if (!reveal) reveal = window.setTimeout(() => setReady(true), Math.max(0, MIN_LOADING - (performance.now() - start)));
 				}
-				if (waiting.hidden && !reveal) reveal = window.setTimeout(() => setReady(true), Math.max(0, MIN_LOADING - (performance.now() - start)));
 				const text = doc.getElementById('progress')?.textContent ?? '';
 				if (text.includes('없어요')) setError(text);
 			};
@@ -65,6 +72,7 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 		frame.src = SCENE_URL;
 		return () => {
 			frame.removeEventListener('load', onLoad);
+			stopTween.current();
 			observer?.disconnect();
 			clearTimeout(reveal);
 			unsubscribe();
@@ -150,6 +158,10 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 
 	// 둘러보기에서 돌아오는 비행이 끝나면 홈 화면을 다시 보여 준다.
 	useEffect(() => {
+		if (!returning && focusBack.current) {
+			focusBack.current = false;
+			openRef.current?.focus({ preventScroll: true });
+		}
 		if (!returning) return;
 		if (!flying) {
 			const timer = setTimeout(() => setReturning(false), 300);
@@ -193,11 +205,12 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 		api()?.set('home', z, 0, 0, yaw, pitch);
 		setTour(false);
 		setReturning(true);
+		focusBack.current = true;
 	}, [api]);
 
 	return (
 		<div className={`${styles.home} ${tour || returning ? styles.away : ''}`}>
-			<iframe ref={frameRef} className={`${styles.stage} ${ready ? styles.shown : ''}`} title="잠실 3D 디오라마" tabIndex={-1} />
+			<iframe ref={frameRef} className={`${styles.stage} ${ready ? styles.shown : ''}`} title="잠실 3D 디오라마" tabIndex={-1} aria-hidden="true" />
 			<div ref={viewRef} className={styles.view} role="img" aria-label="롯데월드타워와 석촌호수, 매직아일랜드가 있는 잠실 모형. 끌어서 돌리고 휠로 확대할 수 있어요." />
 
 			<div className={styles.foot}>
@@ -208,7 +221,7 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 					</svg>
 					잠실, 석촌호수
 				</span>
-				<button type="button" className={styles.open} onClick={openTour} disabled={!ready}>
+				<button ref={openRef} type="button" className={styles.open} onClick={openTour} disabled={!ready}>
 					<svg viewBox="0 0 24 24" aria-hidden="true">
 						<circle cx="12" cy="12" r="8.5" />
 						<path d="m15.5 8.5-2 5-5 2 2-5z" />

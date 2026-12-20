@@ -37,9 +37,9 @@ export default function PostRail({ posts }: { posts: PostMeta[] }) {
 						검색 결과
 					</h2>
 				) : (
-					<div className={styles.tabs} role="tablist" aria-label="글 목록">
+					<div className={styles.tabs} role="group" aria-label="글 목록">
 						{TABS.map((t) => (
-							<button key={t.id} type="button" role="tab" className={styles.tab} aria-selected={tab === t.id} data-active={tab === t.id || undefined} onClick={() => setTab(t.id)}>
+							<button key={t.id} type="button" className={styles.tab} aria-pressed={tab === t.id} data-active={tab === t.id || undefined} onClick={() => setTab(t.id)}>
 								{t.label}
 							</button>
 						))}
@@ -88,8 +88,8 @@ export default function PostRail({ posts }: { posts: PostMeta[] }) {
 					type="search"
 					value={query}
 					onChange={(e) => setQuery(e.target.value)}
-					placeholder="글 제목 찾기"
-					aria-label="블로그 글 제목 검색"
+					placeholder="글 찾기"
+					aria-label="블로그 글 검색"
 					maxLength={60}
 				/>
 			</label>

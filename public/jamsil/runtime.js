@@ -11822,7 +11822,6 @@ window.fitSeoul=function(camera,w,h){
     const reflection=buildReflection(scene,renderer,camera,model.surface,compact);
     const lens=buildLens(renderer,camera);
     const fixed=lens&&window.seoulFixedView?.(renderer,camera,scene,model.surface.ground);
-    const orbit=null;
     let aim,width=0,height=0;
     let lastShadow=-10,time=0,effectTime=0,night=0,last=null,ratio=1;
 
@@ -11980,7 +11979,6 @@ window.fitSeoul=function(camera,w,h){
       probe?.reset();
       width=w;height=h;ratio=density;
       renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);aim=fitSeoul(camera,w,h);blog.touch();
-      if(orbit)orbit.fit(aim,w,h);
       lightingDirty=true;
     };
     resize();new ResizeObserver(resize).observe(id('stage'));
