@@ -347,3 +347,10 @@ button.time[aria-expanded='true'] {
 		letter-spacing: 0.03em;
 	}
 }
+
+/* 둘러보기 화면은 자체 상단 줄을 쓰므로 사이트 헤더를 감춘다. */
+:global(html[data-tour]) .wrap {
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+}

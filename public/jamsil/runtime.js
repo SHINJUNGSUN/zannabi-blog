@@ -11521,8 +11521,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const T=THREE,ui=controls(canvas);
     // An inspection link must never change the live view on the homepage.
     const storageKey=preview?key+'.preview.'+location.search:key;
-    // 블로그: 시점 고정 버튼을 숨기므로 예전에 저장한 고정 구도는 쓰지 않는다.
-    let pose=null,locked=false,playing=false,dirty=false,custom=false;
+    let pose=read(storageKey),locked=!!pose,playing=false,dirty=false,custom=locked;
     let origin,aim,w,h,distance,baseSpan,span,initial;
     const eye=new T.Vector3(),right=new T.Vector3(),up=new T.Vector3(),point=new T.Vector3();
     const pointers=new Map();
@@ -11562,14 +11561,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       else project();
     }
     function tick(dt){
-      if(flight){
-        flight.t=matchMedia('(prefers-reduced-motion: reduce)').matches?1:min(1,flight.t+min(dt,.1)/1.3);
-        const u=flight.t*flight.t*(3-2*flight.t),a=flight.from,b=flight.to;
-        pose={yaw:a.yaw+(b.yaw-a.yaw)*u,pitch:a.pitch+(b.pitch-a.pitch)*u,
-          zoom:a.zoom*Math.pow(b.zoom/a.zoom,u),x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u};
-        if(flight.t===1)flight=null;
-        dirty=true;
-      }
       if(playing){
         pose.yaw=wrap(pose.yaw+min(dt,.16)*.11);
         dirty=true;
@@ -11582,7 +11573,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if(playing){playing=false;paint()}
     }
     function change(){
-      stop();dirty=true;custom=true;flight=null;
+      stop();dirty=true;custom=true;
     }
     function rotate(dx,dy){
       change();
@@ -11626,45 +11617,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       cancel();stop();pose={...initial};custom=false;dirty=true;
       ui.hint('처음 구도로 돌아왔어요');
     }
-    // 블로그: 장소로 다가가기, 돌아오기, 핀의 화면 위치 계산
-    let flight=null,saved=null;
-    function goTo(to){
-      if(!pose)return;
-      cancel();stop();custom=true;
-      to.yaw=pose.yaw+wrap(to.yaw-pose.yaw);
-      flight={from:{...pose},to,t:0};
-    }
-    window.blogCamera={
-      // view: {target:[x,y,z], pitch, yaw, span}, left·lift: 화면 폭·높이 대비 비켜 놓을 비율
-      visit(view,left=0,lift=0){
-        if(!pose||!origin)return;
-        if(!saved)saved={...pose};
-        const {pitch,yaw}=view,e=new T.Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch));
-        const r=new T.Vector3(cos(yaw),0,-sin(yaw)),u=new T.Vector3().crossVectors(e,r);
-        let fit=baseSpan;
-        for(const v of bounds){
-          const q=new T.Vector3().fromArray(v).sub(origin);
-          fit=max(fit,2*max(Math.abs(q.dot(r))/camera.aspect,Math.abs(q.dot(u)))*distance/(distance-q.dot(e))/.953);
-        }
-        const d=new T.Vector3().fromArray(view.target).sub(origin);
-        goTo({yaw,pitch,zoom:Math.min(8,Math.max(.76,fit/view.span)),
-          x:d.dot(r)+left*view.span*camera.aspect,y:d.dot(u)-lift*view.span});
-      },
-      back(){
-        if(saved)goTo({...saved});
-        saved=null;
-      },
-      home(zoom=1){
-        saved=null;
-        if(initial)goTo({...initial,zoom});
-      },
-      project(points){
-        return points.map(p=>{
-          const q=new T.Vector3().fromArray(p).project(camera);
-          return [(q.x+1)*w/2,(1-q.y)*h/2,q.z<1&&Math.abs(q.x)<1.05&&Math.abs(q.y)<1.05];
-        });
-      }
-    };
     ui.home.addEventListener('click',reset);
     ui.pin.addEventListener('click',toggle);
     ui.less.addEventListener('click',()=>zoom(1/1.27));
@@ -11870,9 +11822,152 @@ window.fitSeoul=function(camera,w,h){
     const reflection=buildReflection(scene,renderer,camera,model.surface,compact);
     const lens=buildLens(renderer,camera);
     const fixed=lens&&window.seoulFixedView?.(renderer,camera,scene,model.surface.ground);
-    const orbit=overview&&!clean&&window.jamsilCamera?.(canvas,camera,snapshot);
+    const orbit=null;
     let aim,width=0,height=0;
     let lastShadow=-10,time=0,effectTime=0,night=0,last=null,ratio=1;
+
+    // 블로그: 홈과 둘러보기가 같은 카메라를 쓴다. 원래 궤도 조작 대신 부모 페이지가 window.blogTour로 시점을 고른다.
+    // 시점 이동은 Deep Thought 시안(createDioramaCamera)의 경로 계산을 옮긴 것이다.
+    const blog=(()=>{
+      const views={"festival":["월드파크 · 오늘의 정원",[66.27,3.85,-19.8],0.347,-0.247,24,13.55],"skyline":["잠실 · 호수 위의 불빛",[57,37,-11],0.239,-0.32,119,126],"jamsil":["잠실 · 석촌호수",[29,18.4,5],0.566,-0.305,211,166],"island":["서호 · 매직아일랜드",[-6,5.4,12],0.55,-0.31,63,39],"loop":["매직아일랜드 · 순환선",[-5,2.6,4.4],1.395,-0.055,62,51],"lagoon":["매직아일랜드 · 동쪽에서 본 서호",[-5,3.4,7.5],0.85,1.36,66,41],"waterside":["매직아일랜드 · 호수에서 본 매직캐슬",[-5.54,6.44,13.41],0.388,-0.566,39,24],"lakestation":["매직아일랜드 · 레이크 스테이션",[-3.42,3.2,20.1],0.27,-0.22,15.2,9.1],"overbridge":["월드모노레일 · 오버브릿지",[-4,4,-9.9],0.42,-0.49,23,13],"spires":["매직아일랜드 · 성과 자이로드롭",[-6.63,7.6,11.3],0.181,-0.279,38,22],"shoal":["서호 · 호수 위의 아틀란티스",[-13,2.34,16.37],0.528,-0.59,17,10.8],"rides":["서호 · 자이로스윙과 레이크 스테이션",[-5,2.9,17.5],0.41,0.217,21,13],"gates":["매직아일랜드 · 탑승구와 시계탑",[-2.55,2.45,15.5],0.789,0.877,14,8.5],"jetty":["서호 남쪽 · 호숫가의 휴일",[-6.61,0.29,35.27],0.51,-2.699,14.6,8.2],"run":["동호 남쪽 · 벚꽃길을 달리는 두 사람",[63.2,0.16,32.55],0,0,6,4,[68.35,0.55,31.69],1.4],"pond":["동호 동쪽 · 화가의 오후",[81.13,0.326,25.47],0.498,-2.42,11,6.9],"easel":["동호 · 호수를 그리는 사람",[82.46,0.322,24.14],0,0,8.64,5,[80.984,1.51,26.523],1.376],"pier":["동호 북쪽 · 월드파크 앞 전망 데크",[62,0.46,0.55],0.414,0.56,15,8.9],"pergola":["롯데마트 옆 · 그늘 아래",[-44.71,1.16,-28.5],0,0,12,7,[-41.83,1.27,-24.5],2.4],"rail":["서호 · 월드모노레일",[-13.3,4.25,-3.83],0.453,-0.418,38,24],"tower":["잠실 · 롯데월드타워",[53,37,-24],0.315,-0.35,62,103],"glass":["롯데월드타워 · 노을빛 유리",[49.6,42,-26.6],0.168,-0.32,37,48],"frontage":["어드벤처 · 잠실로",[-16,3.88,-13],0.724,-0.216,75,40],"lakeside":["동호 · 방이동과 잠실",[91,4.4,2],0.47,-0.86,60,42],"songpa":["석촌호수로 · 호숫가 상가",[77.5,3.8,49.3],0.53,-0.44,50,34],"corner":["잠실 · 서쪽 상판 마감",[-41,-1.43,-9.49],0.53,-1.28,36,24],"east":["동호 · 물가에 비친 잠실",[64,1.8,9],0.395,-0.18,82,46],"park":["롯데월드몰 · 월드파크와 석촌호수",[65,1.55,-13.5],0.752,-0.105,53,32],"parkplan":["잠실길 · 지하차도 양 끝과 월드파크",[68,2,-13],1.164,0.045,78,41],"portal":["잠실길 · 동측 지하차도 입구",[94.55,0.32,-11.6],0.584,1.417,21,13],"garden":["월드파크 · 잔디광장과 정원",[65.1,1.18,-16.84],0.452,-0.38,30,18],"underpass":["잠실길 · 서측 지하차도 입구",[45.75,0.21,-12.68],0.562,-1.79,20,12],"court":["롯데월드몰 · 지하 정원 입구",[59.015,-0.5,-31.8],0.98,0.014,11,8],"descent":["월드파크 · 동호로 내려가는 길",[61.3,0.4,-5.78],0.53,-0.215,24,15],"shore":["송파나루공원 · 봄 산책",[60,0.84,1.12],0.366,-0.221,32,18],"spring":["송파나루길 · 벚꽃 아래",[57.4,1.4,-2.13],0.202,-0.46,21,12],"avenue":["동호 남쪽 · 호수에서 바라본 벚꽃길",[61.22,1.36,32.58],0.342,2.772,36,19.7],"tunnel":["동호 남쪽 · 벚꽃 터널을 걷다",[66.24,1.349,32.04],0,0,12,6,[71.78,0.495,30.968],1.506],"canopy":["송파나루길 · 벚나무가 만나는 곳",[58.78,1.643,33.19],0.189,2.554,15.8,9.3],"arch":["동호 남쪽 · 꽃가지 너머로 보이는 호수",[57.59,1.68,33.23],0,0,14,9,[52.96,0.743,33.78],1.627],"clearing":["석촌호수 · 벚나무 사이의 타워",[59.7,7.38,18.19],0,0,16,9,[62.79,0.824,32.64],2.473],"bloom":["벚나무와 산책로",[62,2.35,-3.45],0.14,-0.68,10,6],"ripple":["동호 · 물결에 비친 노을",[52,-0.48,12],0.374,-0.08,51,25],"shelter":["롯데마트 옆 · 골목 그늘쉼터",[-44.12,1.1,-28.6],0.513,-1.019,22,13],"west":["석촌호수 · 서호와 서울놀이마당",[-15,4,10],0.866,-0.167,80,52],"rim":["잠실 · 황동과 호두나무",[78,-2.83,67.4],0.3,0.442,72,27],"joint":["송파대로 · 받침대 단면",[29,-1.83,69.4],0.473,-0.71,29,18],"lane":["송리단길 · 석촌호숫가의 골목",[62,2.65,60],0.458,-0.47,46,26],"shops":["송리단길 · 호수로 난 골목",[50.2,2.7,56.7],0.51,-0.033,26,14.6],"alley":["송리단길 · 꽃집 옆 골목",[72.46,2.8,58.87],0.47,0.078,20,13],"yards":["송리단길 · 안쪽 주택가",[77.2,4.61,58.9],0.57,0.32,36,21.2],"bridge":["석촌호수 · 잠실호수교",[26,0.8,19],0.425,-0.79,50,28],"lookout":["잠실호수교 · 서호 전망쉼터",[22.62,1.89,15.19],0.59,-1.076,20,11],"channel":["석촌호수 · 동호에서 본 물길",[27.65,0.83,15.32],0.174,1.488,30,17],"passage":["잠실호수교 · 호수교갤러리 남단",[28.3,0.39,19.1],0,0,12,5.1],"exhibition":["잠실호수교 · 호수교갤러리 북단",[28.3,0.39,11.3],0,0,12,5.1],"crossing":["송파대로 · 동호와 서호",[28.5,1.5,15.6],1.367,-0.496,57,44],"strait":["잠실호수교 · 서호에서 동호까지",[28.5,1.2,15.2],0,0,30,17,[10.3,3.78,15.63],1.7],"boulevard":["송파대로 · 중앙버스전용차로",[28.5,1.47,15.2],0.49,-0.277,21,12.5],"signal":["송파대로 · 석촌호수로 교차로",[28.5,0.9,44.45],0.57,-0.342,25,14.6],"basins":["석촌호수 · 두 호수와 잠실호수교",[28.5,2.4,14],0.94,-0.115,143,80],"plan":["석촌호수 · 위에서 본 배치",[29,0,6.5],1.5707963267948966,0,165,144],"adventure":["잠실 · 롯데월드 어드벤처",[-8,6,-23],0.515,0.39,78,44]};
+      const pi=Math.PI,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),num=(v,d=0)=>Number.isFinite(v)?v:d;
+      const mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*t*(t*(t*6-15)+10);
+      const logmix=(a,b,t)=>Math.exp(mix(Math.log(a),Math.log(b),t)),wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));
+      const motion=matchMedia('(prefers-reduced-motion: reduce)');
+      let pose=['home',1,0,0,0,0],current=null,route=null,modeChange=false,dirty=true,focus=null,capture=null,flying=false;
+      function targetFor(input,w,h){
+        const aspect=w/h,[id,zoom,px,py,da,dp]=input,atHome=id==='home',mobile=w<=660;
+        const [,dest,p0,a0,sw,sh,eye,frustum]=views[atHome?'jamsil':id];
+        const target=new T.Vector3().fromArray(dest);
+        let yaw=a0+da,pitch=p0+dp,r,span,ox=.5,oy=.5;
+        const below=id==='passage'||id==='exhibition',street=!!eye||below;
+        if(atHome){
+          const f=focus||{left:0,top:0,width:w,height:h};
+          ox=(f.left+f.width*.5)/w-.019;oy=(f.top+f.height*.5)/h;
+          span=Math.max(199*h/Math.max(f.height*1.24,1),208*h/Math.max(f.width,1));
+          if(mobile){span=216/aspect;pitch=.57+dp;yaw=-.305+da}
+          r=span*3.25;
+        }else{
+          const useful=Math.max(.38,Math.min(1,(h-(mobile?345:135))/h)),area=aspect/useful;
+          oy=mobile?.5-Math.min(.16,116/h):.5-Math.min(.13,73/h);
+          if(id==='tower'&&!mobile)oy+=.038;
+          if(street){
+            if(mobile&&below){target.z+=id==='passage'?1.55:-1.55;target.y+=.16}
+            const vec=new T.Vector3().fromArray(eye||(mobile?[22.11,1.03,15.2]:[22.11,.54,15.2])).sub(target);
+            r=vec.length();yaw=Math.atan2(vec.x,vec.z)+da;pitch=Math.asin(vec.y/r)+dp;
+            span=r*(below?1.68:frustum)/clamp(area,1,below?1.8:1.777);
+          }else{
+            span=Math.max(sh,sw/Math.max(Math.min(1,sw/sh),area));
+            r=span*(id==='plan'?19:id==='jamsil'?3.25:3.95);
+          }
+          const sp=Math.sin(pitch),cp=Math.cos(pitch);
+          const right=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),up=new T.Vector3(-Math.sin(yaw)*sp,cp,-Math.cos(yaw)*sp);
+          const shift=right.multiplyScalar(px*span*area).addScaledVector(up,-py*span);
+          if(street){
+            const vec=new T.Vector3(Math.sin(yaw)*cp,sp,Math.cos(yaw)*cp).multiplyScalar(r).sub(shift);
+            r=vec.length();yaw=Math.atan2(vec.x,vec.z);pitch=Math.asin(vec.y/r);
+          }
+          target.add(shift);
+          span/=useful;
+          if(street)span=Math.min(span,2*r*Math.tan(44*pi/180));
+        }
+        pitch=clamp(pitch,street?-.87:.06,pi/2-.0001);
+        return {id,aim:target,r,span:span/zoom,pitch,yaw,ox,oy,street};
+      }
+      function interpolate(a,b,t){
+        if(t<=0)return a;
+        if(t>=1)return b;
+        const same=a.id===b.id,home=b.id==='home'||a.id==='home';
+        const separation=a.aim.distanceTo(b.aim),p=t*t*(3-2*t),turn=wrap(b.yaw-a.yaw);
+        const broad=Math.max(a.span,b.span),narrow=Math.min(a.span,b.span);
+        const travel=home?clamp(.34*Math.log(broad/narrow),0,.95):clamp(.23*Math.log(broad/narrow),0,.8);
+        const lead=(a.span>b.span?1:-1)*travel;
+        const m=a.street&&b.street?p*p*(3-2*p):a.street?p*p:b.street?1-(1-p)*(1-p):clamp(p+lead*p*(1-p),0,1);
+        const target=a.aim.clone().lerp(b.aim,m);
+        const arc=(!same&&!home)?Math.pow(4*p*(1-p),1.6):0;
+        const orbit=clamp(Math.abs(turn)/pi,0,1);
+        const high=Math.min(165,Math.max(separation*(1.05+orbit*.3),Math.min(a.span,b.span)*(.92+orbit*.85),16));
+        const up=same?0:(home?.065*Math.sin(p*pi):arc*(.22+.24*orbit));
+        const radius=logmix(a.r,b.r,p),height=logmix(a.span,b.span,p);
+        let span=logmix(height,Math.max(height,high),arc),r=logmix(radius,Math.max(radius,high*2.5),arc);
+        let yaw=a.yaw+turn*p,pitch=clamp(mix(a.pitch,b.pitch,p)+up,-.85,pi/2-.0001);
+        if(!same&&(a.street||b.street)){
+          const lift=ease(clamp(6*Math.min(p,1-p),0,1));
+          pitch+=Math.max(0,.28-pitch)*lift;
+          pitch=Math.max(pitch,Math.asin(clamp((.4-target.y)/r,-.9,.8)));
+          // 다리 아래로 드나들 때는 다리 옆 물길 위로 먼저 나온 뒤 올라간다.
+          const stop=t<.5?a:b,u=Math.min(t,1-t);
+          if((stop.id==='passage'||stop.id==='exhibition')&&u<.47&&!stop.intermediate){
+            const k=ease(clamp((u-.14)/.33,0,1)),v=u*u/(.25*.25);
+            const original=new T.Vector3(Math.sin(stop.yaw)*Math.cos(stop.pitch),Math.sin(stop.pitch),Math.cos(stop.yaw)*Math.cos(stop.pitch)).multiplyScalar(stop.r);
+            const guided=original.clone().add(new T.Vector3(-6.8*v,1.55*v*v,0));
+            target.lerp(stop.aim,1-k);
+            const len=guided.length(),bearing=Math.atan2(guided.x,guided.z);
+            yaw=bearing+wrap(yaw-bearing)*k;
+            pitch=mix(Math.asin(guided.y/len),pitch,k);
+            r=logmix(len,r,k);
+            span=logmix(stop.span*len/stop.r,span,k);
+          }
+        }
+        return {id:b.id,aim:target,r,span,yaw,pitch,ox:mix(a.ox,b.ox,m),oy:mix(a.oy,b.oy,p),street:!!(a.street||b.street),intermediate:true};
+      }
+      function applyPose(view,w,h){
+        const {r,span,yaw,pitch,ox,oy}=view,sp=Math.sin(pitch),cp=Math.cos(pitch);
+        aim.copy(view.aim);
+        camera.position.set(Math.sin(yaw)*cp,sp,Math.cos(yaw)*cp).multiplyScalar(r).add(aim);
+        const floor=camera.position.y+8.55,spread=span*cp/(2*r);
+        camera.near=Math.max(.08*r,Math.min(r-161,floor/Math.max(.001,sp+spread)-1));
+        if(view.street)camera.near=r<16?Math.min(.21,r*.028):Math.max(.15,.05*r);
+        const farGround=sp>spread+.005?floor/(sp-spread)+6:0;
+        camera.far=Math.max(r+290,Math.min(4200,farGround),r+span*2.5);
+        camera.fov=360/pi*Math.atan(span/(2*r));
+        camera.aspect=w/h;
+        camera.setViewOffset(w,h,(.5-ox)*w,(.5-oy)*h,w,h);
+        camera.lookAt(aim);
+        camera.updateProjectionMatrix();camera.updateMatrixWorld();
+        scene.fog.near=r+19-48*weather.mist;
+        scene.fog.far=r+252-52*weather.clouds-67*weather.mist;
+      }
+      const notify=on=>{if(on!==flying){flying=on;window.blogTour.onflying?.(on)}};
+      window.blogTour={
+        views,
+        set(id,zoom=1,px=0,py=0,da=0,dp=0){
+          if(id!=='home'&&!Array.isArray(views[id]))return;
+          const next=[id,clamp(num(zoom,1),id==='home'?.78:1,3),num(px),num(py),num(da),num(dp)];
+          if(next.every((n,i)=>n===pose[i]))return;
+          if(next[0]!==pose[0])modeChange=true;
+          pose=next;dirty=true;
+        },
+        frame(rect){focus=rect;dirty=true},
+        photo(callback){capture=callback},
+        onflying:null
+      };
+      return {
+        touch(){dirty=true},
+        tick(now,w,h){
+          if(!aim||!w||!h)return false;
+          if(!dirty&&!route&&!modeChange)return false;
+          if(!current||motion.matches){route=null;current=targetFor(pose,w,h)}
+          else if(modeChange){
+            const start=current,goal=targetFor(pose,w,h),home=goal.id==='home'||start.id==='home';
+            const duration=home?2600:clamp(1450+start.aim.distanceTo(goal.aim)*10+320*Math.abs(wrap(goal.yaw-start.yaw))+(start.street||goal.street?470:0),1750,3350);
+            route={start,goal,duration,elapsed:0,last:now};
+          }else if(route)route.goal=targetFor(pose,w,h);
+          else current=targetFor(pose,w,h);
+          modeChange=false;dirty=false;
+          if(route){
+            route.elapsed+=clamp(now-route.last,0,95);route.last=now;
+            const t=clamp(route.elapsed/route.duration,0,1);
+            current=interpolate(route.start,route.goal,t);
+            if(t>=1){route=null;lastShadow=-10}
+          }
+          notify(!!route);
+          applyPose(current,w,h);
+          return true;
+        },
+        shot(){const c=capture;capture=null;return c}
+      };
+    })();
     let elapsed=0,frames=0,quality=1,slow=0,constrained=false;
     const probe=snapshot&&new URLSearchParams(location.search).get('perf')==='1'?frameProbe():null;
     let paused=false,contextLost=false;
@@ -11886,7 +11981,7 @@ window.fitSeoul=function(camera,w,h){
       if(aim&&width===w&&height===h&&ratio===density)return;
       probe?.reset();
       width=w;height=h;ratio=density;
-      renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);aim=fitSeoul(camera,w,h);
+      renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);aim=fitSeoul(camera,w,h);blog.touch();
       if(orbit)orbit.fit(aim,w,h);
       lightingDirty=true;
     };
@@ -11902,7 +11997,7 @@ window.fitSeoul=function(camera,w,h){
       const gap=last===null?0:Math.max(0,now-last)*.001;
       const dt=gap>5||document.hidden?0:gap;
       last=ready&&!document.hidden?now:null;
-      const moving=orbit&&orbit.tick(dt);
+      const moving=blog.tick(now,width,height);
       const ms=sceneTime();
       if(jamsil){
         const date=jamsilCalendar.at(ms);
@@ -11939,14 +12034,16 @@ window.fitSeoul=function(camera,w,h){
       // Cache static surfaces only while the camera is still. Both views
       // invalidate their depth and colour buffers on a changed projection.
       const cache=constrained&&!moving&&fixed;
-      reflection(effectTime,mirrorPeriod,refresh,constrained&&shadowDue&&!wet,cache);
+      reflection(effectTime,mirrorPeriod,refresh||moving,constrained&&shadowDue&&!wet,cache);
       // The first mirror already traverses the world and compiles its
       // materials. On a slow device use this signal before drawing the
       // full-size city, so its main colour/depth need building only once.
       if(starting&&fixed&&performance.now()-started>150)constrained=true;
       if(shadowDue){renderer.shadowMap.needsUpdate=true;lastShadow=effectTime}
-      if(lens)lens(scene,aim,night,cache,refresh);
+      if(lens)lens(scene,aim,night,cache,refresh||moving);
       else renderer.render(scene,camera);
+      const shot=blog.shot();
+      if(shot)try{canvas.toBlob(shot,'image/png')}catch{shot(null)}
       probe?.tick(now,time);
       if(!document.hidden&&dt>0){
         if(!frames)elapsed=now;

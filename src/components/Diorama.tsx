@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Mark from './Mark';
+import Tour from './Tour';
+import { clamp, tween, type SceneApi } from './tourPlaces';
 import { subscribeSky } from './skyState';
 import styles from './Diorama.module.css';
 
@@ -10,7 +12,8 @@ const SCENE_URL = '/jamsil/index.html';
 const MIN_LOADING = 1200;
 const STEPS = ['롯데월드타워를 세우는 중', '석촌호수에 물을 채우는 중', '매직아일랜드에 불을 켜는 중', '송파대로에 차를 내보내는 중'];
 
-type SceneWindow = Window & { blogSetMinutes?: (minutes: number) => void };
+type SceneWindow = Window & { blogSetMinutes?: (minutes: number) => void; blogTour?: SceneApi };
+const HOME = [1, 0, 0];
 
 // children: 모형 오른쪽(모바일은 아래)에 놓을 글 목록
 export default function Diorama({ children }: { children?: ReactNode }) {
@@ -18,6 +21,14 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 	const [ready, setReady] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [step, setStep] = useState(0);
+	const [tour, setTour] = useState(false);
+	const [flying, setFlying] = useState(false);
+	const [returning, setReturning] = useState(false);
+	const viewRef = useRef<HTMLDivElement>(null);
+	// 홈 구도: [배율, 좌우 회전, 위아래 기울기]
+	const pose = useRef([...HOME]);
+	const stopTween = useRef(() => {});
+	const api = useCallback(() => (frameRef.current?.contentWindow as SceneWindow | null)?.blogTour, []);
 
 	// 다른 메뉴로 가면 페이지를 비워 3D가 뒤에서 계속 돌지 않게 한다.
 	useEffect(() => {
@@ -35,6 +46,11 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 			// 모형이 준비되면 #waiting을 숨기고, 실패하면 #progress에 안내 문구를 쓴다.
 			const check = () => {
 				// 캐시로 금방 준비돼도 로딩 화면이 번쩍 지나가지 않게 잠깐 보여 준다.
+				if (waiting.hidden && !reveal) {
+					const scene = api();
+					if (scene) scene.onflying = setFlying;
+					window.dispatchEvent(new Event('resize'));
+				}
 				if (waiting.hidden && !reveal) reveal = window.setTimeout(() => setReady(true), Math.max(0, MIN_LOADING - (performance.now() - start)));
 				const text = doc.getElementById('progress')?.textContent ?? '';
 				if (text.includes('없어요')) setError(text);
@@ -56,7 +72,99 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 			setReady(false);
 			setError(null);
 		};
-	}, []);
+	}, [api]);
+
+	// 모형을 왼쪽(모바일은 위) 칸 가운데에 맞춘다. 캔버스는 화면 전체를 덮고 카메라 중심만 옮긴다.
+	useEffect(() => {
+		const view = viewRef.current, frame = frameRef.current;
+		if (!view || !frame) return;
+		const fit = () => {
+			const a = view.getBoundingClientRect(), b = frame.getBoundingClientRect();
+			api()?.frame({ left: a.left - b.left, top: a.top - b.top, width: a.width, height: a.height });
+		};
+		const observer = new ResizeObserver(fit);
+		observer.observe(view);
+		observer.observe(frame);
+		window.addEventListener('resize', fit);
+		return () => {
+			observer.disconnect();
+			window.removeEventListener('resize', fit);
+		};
+	}, [api]);
+
+	// 홈 모형 칸: 끌어서 돌리고, 휠·두 손가락으로 확대한다.
+	useEffect(() => {
+		const view = viewRef.current;
+		if (!view) return;
+		const pointers = new Map<number, { x: number; y: number }>();
+		let start: { mx: number; my: number; dist: number; pose: number[] } | null = null;
+		const apply = () => {
+			const [z, yaw, pitch] = pose.current;
+			api()?.set('home', z, 0, 0, yaw, pitch);
+		};
+		const measure = () => {
+			const [a, b] = [...pointers.values()];
+			return b ? { mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, dist: Math.max(3, Math.hypot(a.x - b.x, a.y - b.y)) } : { mx: a.x, my: a.y, dist: 0 };
+		};
+		const begin = () => (start = { ...measure(), pose: [...pose.current] });
+		const down = (e: PointerEvent) => {
+			if (e.button !== 0 || pointers.size >= 2) return;
+			stopTween.current();
+			view.setPointerCapture(e.pointerId);
+			view.toggleAttribute('data-held', true);
+			pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+			begin();
+		};
+		const drift = (e: PointerEvent) => {
+			if (!pointers.has(e.pointerId) || !start) return;
+			pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+			const p = measure(), [z, yaw, pitch] = start.pose;
+			const next = [z, yaw - ((p.mx - start.mx) / view.clientWidth) * 2.2, clamp(pitch + ((p.my - start.my) / view.clientHeight) * 1.3, -0.45, 0.9)];
+			if (p.dist && start.dist) next[0] = clamp((z * p.dist) / start.dist, 0.78, 3);
+			pose.current = next;
+			apply();
+		};
+		const up = (e: PointerEvent) => {
+			if (!pointers.delete(e.pointerId)) return;
+			if (pointers.size) begin();
+			else view.toggleAttribute('data-held', false);
+		};
+		const wheel = (e: WheelEvent) => {
+			if (e.ctrlKey) return;
+			e.preventDefault();
+			stopTween.current();
+			pose.current[0] = clamp(pose.current[0] * Math.exp(-clamp(e.deltaY, -150, 150) * 0.0024), 0.78, 3);
+			apply();
+		};
+		view.addEventListener('pointerdown', down);
+		view.addEventListener('pointermove', drift);
+		for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) view.addEventListener(type, up);
+		view.addEventListener('wheel', wheel, { passive: false });
+		return () => {
+			view.removeEventListener('pointerdown', down);
+			view.removeEventListener('pointermove', drift);
+			for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) view.removeEventListener(type, up);
+			view.removeEventListener('wheel', wheel);
+		};
+	}, [api]);
+
+	// 둘러보기에서 돌아오는 비행이 끝나면 홈 화면을 다시 보여 준다.
+	useEffect(() => {
+		if (!returning) return;
+		if (!flying) {
+			const timer = setTimeout(() => setReturning(false), 300);
+			return () => clearTimeout(timer);
+		}
+	}, [returning, flying]);
+
+	useEffect(() => {
+		const root = document.documentElement;
+		if (tour) root.dataset.tour = '';
+		else delete root.dataset.tour;
+		return () => {
+			delete root.dataset.tour;
+		};
+	}, [tour]);
 
 	useEffect(() => {
 		if (ready || error) return;
@@ -64,17 +172,33 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 		return () => clearInterval(timer);
 	}, [ready, error]);
 
-	// 모형 페이지에 숨겨 둔 원래 조작 버튼을 대신 눌러 준다.
-	const press = (label: string) => {
-		const doc = frameRef.current?.contentDocument;
-		doc?.querySelector<HTMLButtonElement>(`.j-view button[aria-label="${label}"]`)?.click();
+	const setHome = (next: number[]) => {
+		stopTween.current();
+		const to = [clamp(next[0], 0.78, 3), next[1], next[2]];
+		stopTween.current = tween(pose.current, to, (p) => {
+			pose.current = p;
+			api()?.set('home', p[0], 0, 0, p[1], p[2]);
+		});
 	};
+	const zoomBy = (n: number) => setHome([Math.round((pose.current[0] + n * 0.25) * 100) / 100, pose.current[1], pose.current[2]]);
+
+	const openTour = () => {
+		stopTween.current();
+		window.scrollTo(0, 0);
+		setReturning(false);
+		setTour(true);
+	};
+	const closeTour = useCallback(() => {
+		const [z, yaw, pitch] = pose.current;
+		api()?.set('home', z, 0, 0, yaw, pitch);
+		setTour(false);
+		setReturning(true);
+	}, [api]);
 
 	return (
-		<div className={styles.home}>
-			<figure className={styles.view} aria-label="롯데월드타워와 석촌호수, 매직아일랜드가 있는 잠실 모형">
-				<iframe ref={frameRef} className={`${styles.stage} ${ready ? styles.shown : ''}`} title="잠실 3D 디오라마" />
-			</figure>
+		<div className={`${styles.home} ${tour || returning ? styles.away : ''}`}>
+			<iframe ref={frameRef} className={`${styles.stage} ${ready ? styles.shown : ''}`} title="잠실 3D 디오라마" tabIndex={-1} />
+			<div ref={viewRef} className={styles.view} role="img" aria-label="롯데월드타워와 석촌호수, 매직아일랜드가 있는 잠실 모형. 끌어서 돌리고 휠로 확대할 수 있어요." />
 
 			<div className={styles.foot}>
 				<span className={styles.location}>
@@ -84,18 +208,25 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 					</svg>
 					잠실, 석촌호수
 				</span>
+				<button type="button" className={styles.open} onClick={openTour} disabled={!ready}>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<circle cx="12" cy="12" r="8.5" />
+						<path d="m15.5 8.5-2 5-5 2 2-5z" />
+					</svg>
+					<span>둘러보기</span>
+				</button>
 				<div className={styles.tools} role="group" aria-label="모형 확대와 축소">
-					<button type="button" onClick={() => press('축소')} aria-label="축소" disabled={!ready}>
+					<button type="button" onClick={() => zoomBy(-1)} aria-label="축소" disabled={!ready}>
 						<svg viewBox="0 0 24 24" aria-hidden="true">
 							<path d="M6 12h12" />
 						</svg>
 					</button>
-					<button type="button" onClick={() => press('확대')} aria-label="확대" disabled={!ready}>
+					<button type="button" onClick={() => zoomBy(1)} aria-label="확대" disabled={!ready}>
 						<svg viewBox="0 0 24 24" aria-hidden="true">
 							<path d="M6 12h12M12 6v12" />
 						</svg>
 					</button>
-					<button type="button" onClick={() => press('처음 구도')} aria-label="처음 구도로" disabled={!ready}>
+					<button type="button" onClick={() => setHome(HOME)} aria-label="처음 구도로" disabled={!ready}>
 						<svg viewBox="0 0 24 24" aria-hidden="true">
 							<path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" />
 							<circle cx="12" cy="12" r="3.2" />
@@ -105,6 +236,8 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 			</div>
 
 			{children}
+
+			<Tour api={api} open={tour} flying={flying} onClose={closeTour} />
 
 			<div className={`${styles.loader} ${ready ? styles.done : ''}`} role="status" aria-hidden={ready}>
 				<div className={styles.orbit}>

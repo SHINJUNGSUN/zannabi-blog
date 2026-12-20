@@ -1,0 +1,558 @@
+.tour {
+	--gold: #ffda9e;
+	--lens: rgba(30, 21, 42, 0.82);
+	--frame: clamp(20px, 3.3vw, 44px);
+	--nav-h: clamp(44px, 5.6vw, 84px);
+	--pad: clamp(18px, 2.25vw, 32px);
+	position: fixed;
+	inset: 0;
+	z-index: 5;
+	color: #fff8ed;
+	font-size: 14px;
+	letter-spacing: -0.02em;
+	transition:
+		opacity 0.37s ease,
+		visibility 0.37s;
+}
+
+.tour[data-open='false'] {
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.tour[data-open='true'] {
+	transition-delay: 0.33s, 0s;
+}
+
+.tour[data-open='true'] .strip {
+	animation: arrive 0.48s 0.72s backwards;
+}
+
+@keyframes arrive {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}
+
+.hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.stage {
+	position: absolute;
+	inset: 0;
+	touch-action: none;
+	user-select: none;
+	cursor: grab;
+}
+
+.stage[data-held] {
+	cursor: grabbing;
+}
+
+/* 아래 설명과 사진 칸이 모형 위에서도 읽히도록 어둡게 깐다. */
+.stage::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: linear-gradient(180deg, #160f2761, transparent 17%, transparent 49%, #180f2659 62%, #1e172de0 78%, #20192ef7 91%, #20192e);
+	transition: opacity 0.4s;
+}
+
+.tour button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	padding: 0;
+	border: 0;
+	border-radius: 99px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.tour button:disabled {
+	opacity: 0.44;
+	cursor: default;
+}
+
+.tour button:focus-visible,
+.tour select:focus-visible {
+	outline: 2px solid var(--gold);
+	outline-offset: 2px;
+}
+
+.tour svg {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.top {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: clamp(16px, 2.2vw, 28px) var(--frame) 0;
+	pointer-events: none;
+}
+
+.top > * {
+	pointer-events: auto;
+}
+
+.exit,
+.picker,
+.lens,
+.save,
+.arrows button {
+	min-height: 42px;
+	border: 1px solid #ffedd52e;
+	background: var(--lens);
+	box-shadow: 0 3px 16px #26143118;
+	backdrop-filter: blur(14px);
+	color: #fffbf4;
+	font-weight: 570;
+}
+
+.tour .exit {
+	height: 44px;
+	gap: 6px;
+	padding: 0 17px 0 13px;
+	border: 1px solid #ffedd52e;
+}
+
+.exit svg {
+	width: 16px;
+	height: 16px;
+}
+
+.picker {
+	position: relative;
+	display: flex;
+	align-items: center;
+	border-radius: 60px;
+}
+
+.picker select {
+	max-width: min(280px, 32vw);
+	height: 42px;
+	padding: 0 16px;
+	border: 0;
+	border-radius: 60px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-weight: 570;
+	cursor: pointer;
+	appearance: none;
+}
+
+.picker option {
+	background: #251d35;
+	color: #fff8ed;
+}
+
+.lens {
+	display: flex;
+	align-items: center;
+	padding: 0 2px;
+	border-radius: 60px;
+}
+
+.tour .lens button {
+	width: 38px;
+	height: 40px;
+	font: 600 14px Arial, sans-serif;
+}
+
+.tour .lens .readout {
+	width: 48px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lens i {
+	width: 1px;
+	height: 16px;
+	background: #fff3e141;
+}
+
+.tour .save {
+	width: 44px;
+	height: 44px;
+	margin-left: auto;
+	border: 1px solid #ffedd52e;
+}
+
+.tour button:hover:not(:disabled) {
+	color: var(--gold);
+}
+
+.note {
+	position: absolute;
+	top: calc(100% + 10px);
+	right: var(--frame);
+	padding: 6px 12px;
+	border-radius: 60px;
+	background: var(--lens);
+	color: var(--gold);
+	font-size: 13px;
+}
+
+.arrows {
+	position: absolute;
+	inset: 41% 2.35% auto;
+	z-index: 2;
+	display: flex;
+	justify-content: space-between;
+	transform: translateY(-50%);
+	pointer-events: none;
+}
+
+.tour .arrows button {
+	width: 44px;
+	height: 44px;
+	border: 1px solid #ffedd52e;
+	pointer-events: auto;
+}
+
+.arrows svg {
+	width: 21px;
+	height: 21px;
+}
+
+.caption {
+	position: absolute;
+	inset: auto 0 calc(var(--nav-h) + var(--pad) + 27px);
+	z-index: 2;
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 0 var(--frame) clamp(17px, 2.4vw, 28px);
+	text-shadow: 0 1px 9px #180e25aa;
+	pointer-events: none;
+	transition:
+		opacity 0.35s,
+		transform 0.4s;
+}
+
+.copy {
+	min-width: 0;
+	word-break: keep-all;
+}
+
+.kicker {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	color: var(--gold);
+	font-size: clamp(12px, 1.2vw, 16px);
+	font-weight: 650;
+}
+
+.kicker i {
+	width: 17px;
+	height: 1px;
+	background: currentColor;
+	opacity: 0.6;
+}
+
+.order {
+	font: 600 0.97em/1 Arial, sans-serif;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.055em;
+}
+
+.copy h2 {
+	margin: 0.12em 0 0.13em;
+	color: #fffaf1;
+	font-size: clamp(25px, 3vw, 42px);
+	font-weight: 670;
+	line-height: 1.26;
+	letter-spacing: -0.04em;
+}
+
+.copy p:last-child {
+	margin: 0;
+	color: #efe4ed;
+	font-size: clamp(13px, 1.4vw, 18px);
+	line-height: 1.52;
+}
+
+.tour .target {
+	flex-shrink: 0;
+	min-height: 42px;
+	padding: 0 17px;
+	background: var(--gold);
+	color: #34243d;
+	font-weight: 650;
+	text-shadow: none;
+	pointer-events: auto;
+}
+
+.tour .target:hover:not(:disabled) {
+	background: #ffe6ba;
+	color: #261a2c;
+}
+
+.tour .target[aria-pressed='true'] {
+	border: 1px solid #ffe1b969;
+	background: #49374e;
+	color: #fffaf3;
+}
+
+.strip {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 2;
+	display: grid;
+	grid-template-columns: repeat(8, minmax(0, 1fr));
+	gap: clamp(8px, 1.05vw, 15px);
+	padding: 0 var(--frame) var(--pad);
+	transition:
+		opacity 0.4s,
+		transform 0.45s;
+}
+
+.tour .thumb {
+	flex-direction: column;
+	align-items: stretch;
+	gap: 7px;
+	min-width: 0;
+	border-radius: 8px;
+	color: #d4c9de;
+	font-size: clamp(12px, 1.15vw, 15px);
+	font-weight: 510;
+}
+
+.tile {
+	display: block;
+	height: var(--nav-h);
+	border-radius: 9px;
+	background-position: center;
+	background-size: cover;
+	box-shadow: inset 0 0 0 1px #fcf5e72a;
+	opacity: 0.68;
+	transition:
+		opacity 0.2s,
+		transform 0.2s;
+}
+
+.tour .thumb[aria-pressed='true'] {
+	color: var(--gold);
+	font-weight: 710;
+}
+
+.thumb[aria-pressed='true'] .tile {
+	box-shadow:
+		inset 0 0 0 2px #20192e,
+		0 0 0 2px var(--gold);
+	opacity: 1;
+}
+
+.thumb:hover .tile {
+	opacity: 1;
+	transform: translateY(-2px);
+}
+
+/* 장소 사이를 나는 동안에는 설명을 잠깐 감춘다. */
+.tour[data-flying='true'] .caption {
+	opacity: 0;
+	transform: translateY(8px);
+	visibility: hidden;
+}
+
+.tour[data-flying='true'] .stage::after {
+	opacity: 0.6;
+}
+
+.tour[data-flying='true'] .strip {
+	opacity: 0.82;
+}
+
+@media (max-width: 760px) {
+	.tour {
+		--frame: 21px;
+	}
+
+	.strip {
+		gap: 8px;
+	}
+
+	.tour .thumb {
+		font-size: 11.5px;
+	}
+}
+
+@media (max-width: 660px) {
+	.tour {
+		--frame: clamp(16px, 5.1vw, 25px);
+		--nav-h: min(13.2vw, 6.9svh);
+		--pad: max(15px, env(safe-area-inset-bottom));
+	}
+
+	.top {
+		gap: 6px;
+		padding: 13px 13px 0;
+	}
+
+	.tour .exit {
+		width: 61px;
+		min-width: 61px;
+		gap: 4px;
+		padding: 0;
+		background: #251b30dc;
+	}
+
+	.exit span {
+		display: none;
+	}
+
+	.picker select {
+		max-width: 34vw;
+		padding: 0 10px;
+		font-size: 13px;
+	}
+
+	.arrows {
+		top: 34%;
+	}
+
+	.caption {
+		bottom: calc(2 * var(--nav-h) + var(--pad) + 56px);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0 8px;
+		padding-bottom: 13px;
+	}
+
+	.copy {
+		display: contents;
+	}
+
+	.kicker {
+		grid-area: 1 / 1;
+		gap: 8px;
+		font-size: 12px;
+	}
+
+	.copy h2 {
+		grid-area: 2 / 1;
+		margin: 4px 0 0;
+		font-size: clamp(20px, 5.9vw, 26px);
+		overflow-wrap: anywhere;
+	}
+
+	.copy p:last-child {
+		grid-area: 3 / 1 / 4 / -1;
+		min-height: 3em;
+		margin-top: 10px;
+		font-size: 14px;
+		line-height: 1.5;
+	}
+
+	.tour .target {
+		grid-area: 1 / 2 / 3 / 3;
+		min-height: 44px;
+		gap: 5px;
+		padding-inline: 12px;
+		font-size: 13px;
+	}
+
+	.target svg {
+		width: 16px;
+		height: 16px;
+	}
+
+	.strip {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 11px clamp(8px, 2.6vw, 15px);
+	}
+
+	.tour .thumb {
+		gap: 5px;
+		font-size: 12px;
+	}
+
+	.stage::after {
+		background: linear-gradient(#180f2661, transparent 13%, transparent 36%, #20192edb 61%, #20192ef0 77%, #20192e);
+	}
+}
+
+@media (max-width: 400px) {
+	.top {
+		gap: 4px;
+		padding-inline: 10px;
+	}
+
+	.tour .lens button {
+		width: 34px;
+	}
+
+	.tour .lens .readout {
+		width: 42px;
+	}
+
+	.picker select {
+		max-width: 30vw;
+		font-size: 12px;
+	}
+}
+
+@media (max-width: 345px) {
+	.lens i,
+	.lens button:last-child {
+		display: none;
+	}
+
+	.tour .exit {
+		width: 52px;
+		min-width: 52px;
+	}
+}
+
+@media (max-height: 625px) {
+	.tour {
+		--nav-h: 37px;
+		--pad: 12px;
+	}
+
+	.copy h2 {
+		font-size: 21px;
+	}
+
+	.copy p:last-child {
+		margin-top: 4px;
+		font-size: 13px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tour,
+	.tour * {
+		transition: none !important;
+		animation: none !important;
+	}
+}

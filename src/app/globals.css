@@ -9,3 +9,7 @@ body {
 	font: 16px/1.55 'Pretendard Variable', Pretendard, system-ui, 'Malgun Gothic', sans-serif;
 	overflow-x: hidden;
 }
+
+html[data-tour] {
+	overflow: hidden;
+}
