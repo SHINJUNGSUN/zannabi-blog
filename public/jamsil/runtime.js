@@ -11741,7 +11741,14 @@ window.fitSeoul=function(camera,w,h){
   }
   const fixedTime=sample?sample.ms:snapshot?Date.parse((jamsil?'2026-04-08T':'2026-12-17T')+
     (jamsil&&mode==='sunset'?'18:59':presets[mode][1])+':00+09:00'):0;
-  const sceneTime=snapshot?()=>fixedTime:Date.now;
+  // 블로그: 우측 알약에서 고른 시각(서울 0~1440분)만큼 시계를 옮긴다. 현재 시각과 1분 남짓 차이면 실시간으로 둔다.
+  let blogOffset=0;
+  window.blogSetMinutes=minutes=>{
+    const now=Date.now(),day=Math.floor((now+9*3600000)/86400000)*86400000-9*3600000;
+    const offset=day+minutes*60000-now;
+    blogOffset=Math.abs(offset)<90000?0:offset;lightingDirty=true;
+  };
+  const sceneTime=snapshot?()=>fixedTime:()=>Date.now()+blogOffset;
   const originalLabel=canvas.getAttribute('aria-label');
   const calendar=jamsil?jamsilCalendar.at(sceneTime()):null;
   // Only the live overview carries a quiet clock. Detail shots stay clear.
