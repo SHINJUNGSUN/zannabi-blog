@@ -1,9 +1,16 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import Icon from '@/components/blog/Icon';
+import { Meta, Tags } from '@/components/blog/PostInfo';
+import { BackLink, CodeCopy, ShareButton, Toc } from '@/components/blog/ReadingTools';
+import styles from '@/components/blog/blog.module.css';
 import { formatDate } from '@/lib/format';
-import { getPost, getPosts } from '@/lib/posts';
-import styles from './post.module.css';
+import { getPost, getPosts, type PostMeta } from '@/lib/posts';
+
+// 글 전체가 주소(slug)에 달려 있어 공용 뼈대 화면 없이 미리 만든 페이지를 그대로 받는다.
+export const instant = false;
 
 // Cache Components는 경로를 하나 이상 미리 만들어야 해서, 글이 모두 초안이어도 경로는 만든다(초안은 배포에서 404).
 export function generateStaticParams() {
@@ -11,65 +18,100 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<'/blog/[slug]'>): Promise<Metadata> {
-	const post = getPost((await params).slug);
+	const post = await getPost((await params).slug);
 	if (!post) return {};
 	return {
 		title: `${post.title} · Deep Thought`,
 		description: post.description,
-		openGraph: { type: 'article', title: post.title, description: post.description, publishedTime: post.pubDate },
+		openGraph: { type: 'article', title: post.title, description: post.description, publishedTime: post.pubDate, tags: post.tags, images: post.image ? [post.image] : undefined },
 	};
 }
 
-export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
-	const post = getPost((await params).slug);
-	if (!post) notFound();
+// 태그가 겹칠수록, 같은 하위 분류일수록 가까운 글로 본다.
+function related(post: PostMeta, posts: PostMeta[]) {
+	const score = (o: PostMeta) =>
+		3 * o.tags.filter((t) => post.tags.includes(t)).length + Number(o.category === post.category) + 2 * Number(o.category === post.category && o.subcategory === post.subcategory);
+	return posts
+		.filter((o) => o.slug !== post.slug)
+		.sort((a, b) => score(b) - score(a))
+		.slice(0, 2);
+}
 
-	const posts = getPosts();
-	const at = posts.findIndex((p) => p.slug === post.slug);
-	const newer = posts[at - 1];
-	const older = posts[at + 1];
+export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
+	const post = await getPost((await params).slug);
+	if (!post) notFound();
+	const others = related(post, getPosts());
 
 	return (
-		<main className={styles.page}>
-			<Link href="/blog" className={styles.back}>
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<path d="m15 6-6 6 6 6" />
-				</svg>
-				글 목록
-			</Link>
+		<main className={`${styles.page} ${styles.wrap} ${styles.reading}`}>
+			<div className={styles.articleBar}>
+				<BackLink />
+				<ShareButton />
+			</div>
 
-			<article>
-				<header className={styles.head}>
-					<p className={styles.meta}>
-						{post.draft && <b className={styles.draft}>초안</b>}
-						{post.category && <span className={styles.category}>{post.category}</span>}
-						<time dateTime={post.pubDate}>{formatDate(post.pubDate)}</time>
-						<span>{post.minutes}분 읽기</span>
-					</p>
+			<div className={styles.columns}>
+				<article className={`${styles.story} ${post.category === '일상' ? styles.essay : ''}`}>
 					<h1>{post.title}</h1>
-					{post.description && <p className={styles.lede}>{post.description}</p>}
-				</header>
-				<div className={styles.prose} dangerouslySetInnerHTML={{ __html: post.html }} />
-			</article>
+					<Meta post={post} author />
+					<Tags tags={post.tags} />
+					{post.toc.length > 0 && (
+						<details className={styles.compactToc}>
+							<summary>
+								<Icon name="toc" />
+								목차
+								<Icon name="down" />
+							</summary>
+							<Toc toc={post.toc} compact />
+						</details>
+					)}
+					{post.image && (
+						<div className={styles.cover}>
+							<Image src={post.image} alt={post.alt} fill priority sizes="(max-width: 960px) 92vw, 720px" />
+						</div>
+					)}
+					<div className={styles.prose} data-prose>
+						{post.description && <p className={styles.lead}>{post.description}</p>}
+						<div dangerouslySetInnerHTML={{ __html: post.html }} />
+					</div>
+					<div className={styles.after}>
+						<BackLink />
+						<a href="#">
+							맨 위로 <Icon name="top" />
+						</a>
+					</div>
+				</article>
 
-			{(newer || older) && (
-				<nav className={styles.pager} aria-label="이전 글과 다음 글">
-					{older ? (
-						<Link href={`/blog/${older.slug}`} className={styles.step}>
-							<span>이전 글</span>
-							<strong>{older.title}</strong>
+				{post.toc.length > 0 && (
+					<div className={styles.side}>
+						<div className={`${styles.panel} ${styles.toc}`}>
+							<h2>
+								<Icon name="toc" />
+								목차
+							</h2>
+							<Toc toc={post.toc} />
+						</div>
+					</div>
+				)}
+			</div>
+
+			{others.length > 0 && (
+				<section className={styles.related}>
+					<h2>함께 읽으면 좋은 글</h2>
+					{others.map((o) => (
+						<Link key={o.slug} href={`/blog/${o.slug}`}>
+							<div className={styles.relatedThumb}>{o.image && <Image src={o.image} alt="" fill sizes="112px" />}</div>
+							<div>
+								<small>
+									{o.category} · {formatDate(o.pubDate)}
+								</small>
+								<h3>{o.title}</h3>
+							</div>
+							<Icon name="right" />
 						</Link>
-					) : (
-						<span />
-					)}
-					{newer && (
-						<Link href={`/blog/${newer.slug}`} className={`${styles.step} ${styles.next}`}>
-							<span>다음 글</span>
-							<strong>{newer.title}</strong>
-						</Link>
-					)}
-				</nav>
+					))}
+				</section>
 			)}
+			<CodeCopy />
 		</main>
 	);
 }

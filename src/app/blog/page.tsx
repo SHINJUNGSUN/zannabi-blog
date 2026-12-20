@@ -1,22 +1,22 @@
 import type { Metadata } from 'next';
-import BlogList from '@/components/BlogList';
-import { getPosts } from '@/lib/posts';
-import styles from './blog.module.css';
+import { Suspense } from 'react';
+import Archive, { LiveArchive } from '@/components/blog/Archive';
+import styles from '@/components/blog/blog.module.css';
+import { getPosts, getSearchText } from '@/lib/posts';
 
 export const metadata: Metadata = {
 	title: 'Blog · Deep Thought',
-	description: '백엔드 개발자 신중선이 만들고 배운 것을 적어 두는 블로그',
+	description: '백엔드 개발자 신중선의 테크와 일상 이야기',
 };
 
 export default function Blog() {
+	const posts = getPosts().map((post) => ({ ...post, text: getSearchText(post.slug) }));
 	return (
-		<main className={styles.page}>
-			<header className={styles.intro}>
-				<p className={styles.kicker}>BLOG</p>
-				<h1>만들고 배운 것을 적어 둡니다</h1>
-				<p>Java와 Spring을 깊게 파 보고, 운영하며 겪은 일과 새로 배우는 언어를 기록합니다.</p>
-			</header>
-			<BlogList posts={getPosts()} />
+		<main className={`${styles.page} ${styles.wrap}`}>
+			{/* 정적 HTML에는 전체 목록이 들어가고, 브라우저에서 주소의 검색 조건을 읽어 다시 거른다. */}
+			<Suspense fallback={<Archive posts={posts} />}>
+				<LiveArchive posts={posts} />
+			</Suspense>
 		</main>
 	);
 }

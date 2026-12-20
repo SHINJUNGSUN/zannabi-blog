@@ -1,1 +1,1 @@
-export const formatDate = (date: string) => date.replaceAll('-', '.');
+export const formatDate = (date: string) => date.replaceAll('-', '. ');

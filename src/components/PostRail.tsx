@@ -26,7 +26,7 @@ export default function PostRail({ posts }: { posts: PostMeta[] }) {
 	const q = query.trim().toLowerCase();
 	// 조회수 집계를 붙이기 전까지 인기글은 비워 둔다.
 	const popular: PostMeta[] = [];
-	const found = q ? posts.filter((p) => `${p.title} ${p.description} ${p.category ?? ''}`.toLowerCase().includes(q)) : tab === 'latest' ? posts : popular;
+	const found = q ? posts.filter((p) => `${p.title} ${p.description} ${p.subcategory} ${p.tags.join(' ')}`.toLowerCase().includes(q)) : tab === 'latest' ? posts : popular;
 	const [emptyTitle, emptyText] = EMPTY[q ? 'search' : tab];
 
 	return (
@@ -59,7 +59,7 @@ export default function PostRail({ posts }: { posts: PostMeta[] }) {
 						<Link href={`/blog/${p.slug}`} className={styles.entry}>
 							<strong>{p.title}</strong>
 							<span>
-								{p.category ? `${p.category} · ` : ''}
+								{p.subcategory ? `${p.subcategory} · ` : ''}
 								{shortDate(p.pubDate)}
 							</span>
 							<svg viewBox="0 0 24 24" aria-hidden="true">
@@ -71,7 +71,13 @@ export default function PostRail({ posts }: { posts: PostMeta[] }) {
 				{found.length === 0 && (
 					<li className={styles.empty}>
 						<svg viewBox="0 0 24 24" aria-hidden="true">
-							{q ? <path d="M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13ZM15.5 15.5 20 20M8 10.5h5" /> : tab === 'latest' ? <path d="M7 3.5h7l4 4v13H7zM14 3.5v4h4M10 12h5M10 15.5h5" /> : <path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" />}
+							{q ? (
+								<path d="M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13ZM15.5 15.5 20 20M8 10.5h5" />
+							) : tab === 'latest' ? (
+								<path d="M7 3.5h7l4 4v13H7zM14 3.5v4h4M10 12h5M10 15.5h5" />
+							) : (
+								<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" />
+							)}
 						</svg>
 						<strong>{emptyTitle}</strong>
 						<span>{emptyText}</span>
@@ -84,14 +90,7 @@ export default function PostRail({ posts }: { posts: PostMeta[] }) {
 					<circle cx="11" cy="11" r="6.5" />
 					<path d="m16 16 4.5 4.5" />
 				</svg>
-				<input
-					type="search"
-					value={query}
-					onChange={(e) => setQuery(e.target.value)}
-					placeholder="글 찾기"
-					aria-label="블로그 글 검색"
-					maxLength={60}
-				/>
+				<input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="글 찾기" aria-label="블로그 글 검색" maxLength={60} />
 			</label>
 		</aside>
 	);

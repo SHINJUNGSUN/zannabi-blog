@@ -2,6 +2,9 @@
 title: 'Deep Thought를 시작합니다'
 description: '만들고 배운 것들을 기록하기 위한 첫 글'
 pubDate: '2026-12-14'
+category: '일상'
+subcategory: '기록'
+tags: ['블로그']
 draft: true
 ---
 
