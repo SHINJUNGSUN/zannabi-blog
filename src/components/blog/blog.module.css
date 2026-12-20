@@ -455,38 +455,108 @@
 .sort {
 	position: relative;
 	margin-bottom: 7px;
-	color: var(--copy);
 }
 
-.sort select {
-	appearance: none;
-	font-size: 0.91rem;
-	font-weight: 520;
+.sortButton {
+	display: flex;
+	align-items: center;
+	gap: 6px;
 	height: 42px;
-	padding: 0 19px 0 23px;
-	width: 6.9em;
-	text-align: center;
+	padding: 0 4px !important;
+	border-radius: 10px;
+	color: var(--copy) !important;
+	font-size: 0.91rem !important;
+	font-weight: 520;
+	white-space: nowrap;
 }
 
-.sort option {
-	background: #28223f;
+.sortButton svg {
+	width: 16px;
+	height: 16px;
+}
+
+.sortButton svg:last-child {
+	width: 15px;
+	transition: transform 0.18s;
+}
+
+.sortButton[aria-expanded='true'] svg:last-child {
+	transform: rotate(180deg);
+}
+
+.sortButton:hover,
+.sortButton[aria-expanded='true'] {
+	color: var(--gold) !important;
+}
+
+.sortMenu {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: -6px;
+	z-index: 5;
+	width: 196px;
+	margin: 0;
+	padding: 6px;
+	list-style: none;
+	border: 1px solid #ffe4be32;
+	border-radius: 16px;
+	background: linear-gradient(150deg, #44334f, #252036);
+	box-shadow: 0 22px 60px -18px #0e081cd0;
+	animation: drop 0.18s ease-out;
+}
+
+@keyframes drop {
+	from {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+}
+
+.sortMenu li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	min-height: 50px;
+	padding: 6px 12px;
+	border-radius: 11px;
+	cursor: pointer;
+}
+
+.sortMenu li[data-hover] {
+	background: #ffefd914;
+}
+
+.sortMenu li[aria-selected='true'] {
+	background: #ffda9e1f;
+	box-shadow: inset 0 0 0 1px #ffda9e55;
+}
+
+.sortMenu span {
+	display: grid;
+	gap: 1px;
+}
+
+.sortMenu strong {
+	font-size: 0.92rem;
+	font-weight: 620;
 	color: var(--cream);
 }
 
-.sort svg {
-	position: absolute;
-	width: 16px;
-	height: 16px;
-	pointer-events: none;
-}
-
-.sort svg:last-child {
-	right: 0;
-	width: 15px;
-}
-
-.sort:hover {
+.sortMenu li[aria-selected='true'] strong {
 	color: var(--gold);
+}
+
+.sortMenu small {
+	font-size: 0.76rem;
+	color: var(--soft);
+}
+
+.sortMenu svg {
+	width: 17px;
+	height: 17px;
+	color: var(--gold);
+	stroke-width: 2.2;
 }
 
 .expand {
@@ -1378,7 +1448,7 @@
 	}
 
 	.tabs button > svg,
-	.sort svg:first-child {
+	.sortButton svg:first-child {
 		display: none;
 	}
 
@@ -1386,10 +1456,14 @@
 		margin: 0;
 	}
 
-	.sort select {
-		width: 5em;
-		font-size: 0.83rem;
-		padding: 0 15px 0 0;
+	.sortButton {
+		gap: 3px;
+		font-size: 0.83rem !important;
+		padding: 0 !important;
+	}
+
+	.sortMenu {
+		right: 0;
 	}
 
 	.controls {

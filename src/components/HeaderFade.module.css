@@ -1,0 +1,14 @@
+.fade {
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 9;
+	height: 88px;
+	background: linear-gradient(#221c36 40%, #221c36d9 70%, transparent);
+	pointer-events: none;
+}
+
+@media (max-width: 660px) {
+	.fade {
+		height: 70px;
+	}
+}

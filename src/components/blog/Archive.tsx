@@ -7,11 +7,11 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { PostMeta } from '@/lib/posts';
 import Icon, { type IconName } from './Icon';
 import { Meta, Tags } from './PostInfo';
+import SortMenu, { type Order } from './SortMenu';
 import { useMarker } from './useMarker';
 import styles from './blog.module.css';
 
 export type ListPost = PostMeta & { text: string };
-type Order = 'new' | 'old';
 type State = { category: string; sub: string; tag: string; q: string; order: Order; page: number };
 
 const ALL = '전체';
@@ -204,14 +204,7 @@ export default function Archive({ posts, search = '' }: { posts: ListPost[]; sea
 						<i className={styles.marker} ref={tabMark} hidden aria-hidden="true" />
 					</div>
 					{mobile && toggle}
-					<label className={styles.sort}>
-						<Icon name="sort" />
-						<select aria-label="글 정렬" value={state.order} onChange={(e) => update({ order: e.target.value as Order })}>
-							<option value="new">최신순</option>
-							<option value="old">오래된순</option>
-						</select>
-						<Icon name="down" />
-					</label>
+					<SortMenu value={state.order} onChange={(order) => update({ order })} />
 				</div>
 
 				<aside className={styles.side} aria-label="태그 탐색">

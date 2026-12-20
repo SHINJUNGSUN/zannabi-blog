@@ -12,9 +12,11 @@ import { getPost, getPosts, type PostMeta } from '@/lib/posts';
 // 글 전체가 주소(slug)에 달려 있어 공용 뼈대 화면 없이 미리 만든 페이지를 그대로 받는다.
 export const instant = false;
 
-// Cache Components는 경로를 하나 이상 미리 만들어야 해서, 글이 모두 초안이어도 경로는 만든다(초안은 배포에서 404).
+// Cache Components는 경로를 하나 이상 미리 만들어야 한다. 초안도 경로는 만들고(배포에서는 404),
+// 글이 하나도 없으면 404가 되는 자리 경로 하나를 둔다.
 export function generateStaticParams() {
-	return getPosts({ drafts: true }).map(({ slug }) => ({ slug }));
+	const slugs = getPosts({ drafts: true }).map(({ slug }) => ({ slug }));
+	return slugs.length ? slugs : [{ slug: 'empty' }];
 }
 
 export async function generateMetadata({ params }: PageProps<'/blog/[slug]'>): Promise<Metadata> {
