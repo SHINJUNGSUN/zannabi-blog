@@ -11521,7 +11521,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const T=THREE,ui=controls(canvas);
     // An inspection link must never change the live view on the homepage.
     const storageKey=preview?key+'.preview.'+location.search:key;
-    let pose=read(storageKey),locked=!!pose,playing=false,dirty=false,custom=locked;
+    // 블로그: 시점 고정 버튼을 숨기므로 예전에 저장한 고정 구도는 쓰지 않는다.
+    let pose=null,locked=false,playing=false,dirty=false,custom=false;
     let origin,aim,w,h,distance,baseSpan,span,initial;
     const eye=new T.Vector3(),right=new T.Vector3(),up=new T.Vector3(),point=new T.Vector3();
     const pointers=new Map();
@@ -11561,6 +11562,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       else project();
     }
     function tick(dt){
+      if(flight){
+        flight.t=matchMedia('(prefers-reduced-motion: reduce)').matches?1:min(1,flight.t+min(dt,.1)/1.3);
+        const u=flight.t*flight.t*(3-2*flight.t),a=flight.from,b=flight.to;
+        pose={yaw:a.yaw+(b.yaw-a.yaw)*u,pitch:a.pitch+(b.pitch-a.pitch)*u,
+          zoom:a.zoom*Math.pow(b.zoom/a.zoom,u),x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u};
+        if(flight.t===1)flight=null;
+        dirty=true;
+      }
       if(playing){
         pose.yaw=wrap(pose.yaw+min(dt,.16)*.11);
         dirty=true;
@@ -11573,7 +11582,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if(playing){playing=false;paint()}
     }
     function change(){
-      stop();dirty=true;custom=true;
+      stop();dirty=true;custom=true;flight=null;
     }
     function rotate(dx,dy){
       change();
@@ -11617,6 +11626,45 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       cancel();stop();pose={...initial};custom=false;dirty=true;
       ui.hint('처음 구도로 돌아왔어요');
     }
+    // 블로그: 장소로 다가가기, 돌아오기, 핀의 화면 위치 계산
+    let flight=null,saved=null;
+    function goTo(to){
+      if(!pose)return;
+      cancel();stop();custom=true;
+      to.yaw=pose.yaw+wrap(to.yaw-pose.yaw);
+      flight={from:{...pose},to,t:0};
+    }
+    window.blogCamera={
+      // view: {target:[x,y,z], pitch, yaw, span}, left·lift: 화면 폭·높이 대비 비켜 놓을 비율
+      visit(view,left=0,lift=0){
+        if(!pose||!origin)return;
+        if(!saved)saved={...pose};
+        const {pitch,yaw}=view,e=new T.Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch));
+        const r=new T.Vector3(cos(yaw),0,-sin(yaw)),u=new T.Vector3().crossVectors(e,r);
+        let fit=baseSpan;
+        for(const v of bounds){
+          const q=new T.Vector3().fromArray(v).sub(origin);
+          fit=max(fit,2*max(Math.abs(q.dot(r))/camera.aspect,Math.abs(q.dot(u)))*distance/(distance-q.dot(e))/.953);
+        }
+        const d=new T.Vector3().fromArray(view.target).sub(origin);
+        goTo({yaw,pitch,zoom:Math.min(8,Math.max(.76,fit/view.span)),
+          x:d.dot(r)+left*view.span*camera.aspect,y:d.dot(u)-lift*view.span});
+      },
+      back(){
+        if(saved)goTo({...saved});
+        saved=null;
+      },
+      home(zoom=1){
+        saved=null;
+        if(initial)goTo({...initial,zoom});
+      },
+      project(points){
+        return points.map(p=>{
+          const q=new T.Vector3().fromArray(p).project(camera);
+          return [(q.x+1)*w/2,(1-q.y)*h/2,q.z<1&&Math.abs(q.x)<1.05&&Math.abs(q.y)<1.05];
+        });
+      }
+    };
     ui.home.addEventListener('click',reset);
     ui.pin.addEventListener('click',toggle);
     ui.less.addEventListener('click',()=>zoom(1/1.27));
