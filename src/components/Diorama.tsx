@@ -146,9 +146,9 @@ export default function Diorama() {
 
 			<div className={`${styles.loader} ${ready ? styles.done : ''}`} role="status" aria-hidden={ready}>
 				<div className={styles.orbit}>
-					<Mark size={56} />
+					<Mark size={82} />
 				</div>
-				<p className={styles.brand}>DEEP THOUGHT</p>
+				<p className={styles.brand}>Deep Thought</p>
 				<p className={styles.place}>JAMSIL · 37.51°N 127.10°E</p>
 				{error ? (
 					<p className={styles.error}>{error}</p>

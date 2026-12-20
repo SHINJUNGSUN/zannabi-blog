@@ -146,7 +146,7 @@ export default function StatusPill() {
 			<div className={styles.pill} aria-label="서울의 날씨와 시각">
 				{weather && <WeatherIcon kind={kindOf(weather.code)} isDay={weather.isDay} />}
 				<span>{weather ? `${weather.temp}°C` : '--°C'}</span>
-				<span>SEOUL</span>
+				<span className={styles.place}>SEOUL</span>
 				<button
 					type="button"
 					className={styles.time}

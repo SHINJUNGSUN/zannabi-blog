@@ -2,51 +2,44 @@
 	position: fixed;
 	inset: 0;
 	z-index: -1;
-	background: #b9a9cf;
+	background: #23223a;
 }
 
 .layer {
 	position: absolute;
 	inset: 0;
-	background: center / cover no-repeat;
 	transition: opacity 0.8s ease;
 }
 
 .dawn {
-	background-image: url('/sky/dawn.webp');
+	background:
+		radial-gradient(ellipse 86% 75% at 7% 30%, #654858, transparent 70%),
+		linear-gradient(170deg, #353542, #333247 55%, #27253e);
 	opacity: var(--sky-dawn, 0);
 	z-index: var(--sky-dawn-z, 0);
 }
 
 .day {
-	background-image: url('/sky/day.webp');
+	background:
+		radial-gradient(ellipse 82% 86% at 21% 33%, #46445e, transparent 70%),
+		linear-gradient(170deg, #31304a, #2f304a 55%, #27253f);
 	opacity: var(--sky-day, 0);
 	z-index: var(--sky-day-z, 0);
 }
 
 .sunset {
-	background-image: url('/sky/sunset.webp');
+	background:
+		radial-gradient(ellipse 63% 56% at 11% 36%, #8d5369b5, transparent 94%),
+		radial-gradient(ellipse 55% 66% at 70% 28%, #513661, transparent 97%),
+		linear-gradient(163deg, #3f2947 0%, #2d2546 41%, #23223a 72%, #1c1a31 100%);
 	opacity: var(--sky-sunset, 1);
 	z-index: var(--sky-sunset-z, 1);
 }
 
 .night {
-	background-image: url('/sky/night.webp');
+	background:
+		radial-gradient(ellipse 70% 68% at 31% 44%, #382742, transparent 74%),
+		linear-gradient(170deg, #211c36, #211e38 55%, #19172e);
 	opacity: var(--sky-night, 0);
 	z-index: var(--sky-night-z, 0);
-}
-
-@media (max-width: 600px) {
-	.dawn {
-		background-image: url('/sky/dawn-1280.webp');
-	}
-	.day {
-		background-image: url('/sky/day-1280.webp');
-	}
-	.sunset {
-		background-image: url('/sky/sunset-1280.webp');
-	}
-	.night {
-		background-image: url('/sky/night-1280.webp');
-	}
 }

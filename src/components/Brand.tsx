@@ -5,9 +5,9 @@ import styles from './Brand.module.css';
 export default function Brand() {
 	return (
 		<Link href="/" className={styles.brand} aria-label="Deep Thought 홈으로">
-			<Mark size={22} className={styles.mark} />
+			<Mark size={30} className={styles.mark} />
 			<span className={styles.title} aria-hidden="true">
-				DEEP THOUGHT
+				Deep Thought
 			</span>
 		</Link>
 	);

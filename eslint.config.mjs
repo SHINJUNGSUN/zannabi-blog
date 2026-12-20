@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // 원본에서 옮겨 온 잠실 모형 스크립트
     "public/jamsil/**",
+    // git에 올리지 않는 시안 자료
+    ".design/**",
   ]),
 ]);
 
