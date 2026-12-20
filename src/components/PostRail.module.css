@@ -21,18 +21,49 @@
 	border-bottom: 1px solid #ffe0c325;
 }
 
+.tabs {
+	align-self: stretch;
+	display: flex;
+	gap: 18px;
+}
+
 .tab {
 	position: relative;
 	align-self: stretch;
 	display: flex;
 	align-items: center;
 	margin: 0;
-	color: #ffda9e;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: #c7bbd6;
+	font: inherit;
 	font-size: 1em;
+	font-weight: 600;
+	cursor: pointer;
+	transition: color 0.2s ease;
+}
+
+h2.tab {
+	cursor: default;
+}
+
+.tab:hover,
+.tab[data-active] {
+	color: #ffda9e;
+}
+
+.tab[data-active] {
 	font-weight: 700;
 }
 
-.tab::after {
+.tab:focus-visible {
+	outline: 2px solid #ffda9e;
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+.tab[data-active]::after {
 	content: '';
 	position: absolute;
 	right: 0;
@@ -106,8 +137,40 @@
 }
 
 .empty {
-	padding: 18px 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 26px 8px 22px;
 	color: #c7bbd6;
+	text-align: center;
+	word-break: keep-all;
+}
+
+.empty svg {
+	width: 30px;
+	height: 30px;
+	margin-bottom: 4px;
+	padding: 9px;
+	box-sizing: content-box;
+	border-radius: 50%;
+	background: #ffda9e14;
+	fill: none;
+	stroke: #ffda9e;
+	stroke-width: 1.5;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+
+.empty strong {
+	color: #fdf6e9;
+	font-size: 1em;
+	font-weight: 650;
+}
+
+.empty span {
+	font-size: 0.86em;
+	line-height: 1.5;
 }
 
 .search {

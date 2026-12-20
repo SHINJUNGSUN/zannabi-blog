@@ -11974,7 +11974,7 @@ window.fitSeoul=function(camera,w,h){
     const resize=()=>{
       const w=canvas.clientWidth,h=canvas.clientHeight;
       if(!w||!h)return;
-      const sampling=Math.max(window.devicePixelRatio||1,jamsil&&w<720?1.66:1);
+      const sampling=Math.max(window.devicePixelRatio||1,jamsil?(w<720?1.66:1.32):1);// 블로그: 시안처럼 넓은 화면도 1.32배로 그려 계단 현상을 줄인다
       const density=Math.min(sampling,1.75,Math.sqrt((compact?1048576:3260000)/(w*h)))*quality;
       // ResizeObserver delivers an initial observation even if the layout
       // already matches. Keep the first frame and its lighting in that case.

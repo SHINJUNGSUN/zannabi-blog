@@ -9,15 +9,42 @@ const SHOWN = 3;
 
 const shortDate = (date: string) => date.slice(5).replace('-', '.');
 
+type Tab = 'latest' | 'popular';
+const TABS: { id: Tab; label: string }[] = [
+	{ id: 'latest', label: '최신글' },
+	{ id: 'popular', label: '인기글' },
+];
+const EMPTY = {
+	latest: ['아직 쓴 글이 없어요', '첫 글을 준비하고 있어요. 곧 이곳에 올라와요.'],
+	popular: ['아직 인기글이 없어요', '글이 쌓이고 읽히면 많이 본 글을 모아 둘게요.'],
+	search: ['맞는 글이 없어요', '다른 단어로 찾아보세요.'],
+};
+
 export default function PostRail({ posts }: { posts: PostMeta[] }) {
 	const [query, setQuery] = useState('');
+	const [tab, setTab] = useState<Tab>('latest');
 	const q = query.trim().toLowerCase();
-	const found = q ? posts.filter((p) => `${p.title} ${p.description} ${p.category ?? ''}`.toLowerCase().includes(q)) : posts;
+	// 조회수 집계를 붙이기 전까지 인기글은 비워 둔다.
+	const popular: PostMeta[] = [];
+	const found = q ? posts.filter((p) => `${p.title} ${p.description} ${p.category ?? ''}`.toLowerCase().includes(q)) : tab === 'latest' ? posts : popular;
+	const [emptyTitle, emptyText] = EMPTY[q ? 'search' : tab];
 
 	return (
 		<aside className={styles.rail} aria-label="블로그 글">
 			<div className={styles.head}>
-				<h2 className={styles.tab}>{q ? '검색 결과' : '최신글'}</h2>
+				{q ? (
+					<h2 className={styles.tab} data-active>
+						검색 결과
+					</h2>
+				) : (
+					<div className={styles.tabs} role="tablist" aria-label="글 목록">
+						{TABS.map((t) => (
+							<button key={t.id} type="button" role="tab" className={styles.tab} aria-selected={tab === t.id} data-active={tab === t.id || undefined} onClick={() => setTab(t.id)}>
+								{t.label}
+							</button>
+						))}
+					</div>
+				)}
 				<Link href="/blog" className={styles.all}>
 					전체 글
 					<svg viewBox="0 0 24 24" aria-hidden="true">
@@ -41,7 +68,15 @@ export default function PostRail({ posts }: { posts: PostMeta[] }) {
 						</Link>
 					</li>
 				))}
-				{found.length === 0 && <li className={styles.empty}>{q ? '맞는 글이 없어요' : '아직 글이 없어요'}</li>}
+				{found.length === 0 && (
+					<li className={styles.empty}>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							{q ? <path d="M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13ZM15.5 15.5 20 20M8 10.5h5" /> : tab === 'latest' ? <path d="M7 3.5h7l4 4v13H7zM14 3.5v4h4M10 12h5M10 15.5h5" /> : <path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" />}
+						</svg>
+						<strong>{emptyTitle}</strong>
+						<span>{emptyText}</span>
+					</li>
+				)}
 			</ul>
 
 			<label className={styles.search} role="search">
