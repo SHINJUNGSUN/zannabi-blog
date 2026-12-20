@@ -50,9 +50,9 @@
 	border-radius: 4px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1080px) {
 	.bar {
-		gap: 22px;
+		gap: 24px;
 	}
 
 	.item {
@@ -60,7 +60,7 @@
 	}
 }
 
-@media (max-width: 660px) {
+@media (max-width: 900px) {
 	.wrap {
 		top: 9px;
 		right: 10px;
