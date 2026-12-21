@@ -182,6 +182,17 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 		};
 	}, [tour]);
 
+	// 로딩 화면이 덮고 있는 동안에는 뒤 페이지가 스크롤되지 않게 막는다.
+	useEffect(() => {
+		if (ready) return;
+		const root = document.documentElement;
+		const before = root.style.overflow;
+		root.style.overflow = 'hidden';
+		return () => {
+			root.style.overflow = before;
+		};
+	}, [ready]);
+
 	useEffect(() => {
 		if (ready || error) return;
 		const timer = setInterval(() => setStep((s) => (s + 1) % STEPS.length), 1600);
@@ -254,6 +265,8 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 			</div>
 
 			{children}
+
+			<Visitors className={styles.visitorsEnd} />
 
 			<Tour api={api} open={tour} flying={flying} onClose={closeTour} />
 

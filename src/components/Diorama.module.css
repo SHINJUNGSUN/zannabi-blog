@@ -25,7 +25,8 @@
 
 .away > .view,
 .away > .foot,
-.away > aside {
+.away > aside,
+.away > .visitorsEnd {
 	opacity: 0;
 	visibility: hidden;
 	pointer-events: none;
@@ -95,7 +96,12 @@
 }
 
 /* 방문자 수는 푸터 한가운데에 띄운다. 양옆 버튼의 자리는 그대로다. */
-.visitors {
+.visitorsEnd {
+	display: none;
+}
+
+.visitors,
+.visitorsEnd {
 	position: absolute;
 	left: 50%;
 	transform: translateX(-50%);
@@ -223,16 +229,19 @@
 	}
 
 	.foot {
-		flex-wrap: wrap;
 		min-height: 48px;
 		padding: 0 4px 0 16px;
 	}
 
-	.visitors {
+	/* 모바일에서는 버튼 줄이 꽉 차서, 방문자 수를 글 목록 아래 페이지 맨 끝으로 옮긴다. */
+	.foot .visitors {
+		display: none;
+	}
+
+	.visitorsEnd {
+		display: block;
 		position: static;
-		order: 1;
-		flex-basis: 100%;
-		margin-top: 6px;
+		margin-top: 20px;
 		transform: none;
 		text-align: center;
 		font-size: 11px;
