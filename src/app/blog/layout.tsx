@@ -10,10 +10,8 @@ export default function BlogLayout({ children }: LayoutProps<'/blog'>) {
 			<Lake empty={getPosts().length === 0} />
 			{children}
 			<footer className={styles.foot}>
-				<small>
-					Deep Thought · 잠실, 석촌호수
-					<Visitors className={styles.visitors} />
-				</small>
+				<small>Deep Thought · 잠실, 석촌호수</small>
+				<Visitors className={styles.visitors} />
 				<a href="#">
 					맨 위로 <Icon name="top" />
 				</a>

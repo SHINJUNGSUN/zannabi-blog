@@ -1,14 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { Counts } from './blog/ViewCount';
 import type { PostMeta } from '@/lib/posts';
-import { loadViews } from './blog/counts';
+import { loadStats, loadViews, useLoaded } from './blog/counts';
 import styles from './PostRail.module.css';
 
 const SHOWN = 3;
 
-const shortDate = (date: string) => date.slice(5).replace('-', '.');
+const fullDate = (date: string) => date.replaceAll('-', '.');
 
 type Tab = 'latest' | 'popular';
 const TABS: { id: Tab; label: string }[] = [
@@ -43,11 +44,8 @@ function EmptyMessage({ kind }: { kind: keyof typeof EMPTY }) {
 export default function PostRail({ posts }: { posts: PostMeta[] }) {
 	const [query, setQuery] = useState('');
 	const [tab, setTab] = useState<Tab>('latest');
-	const [views, setViews] = useState<Record<string, number> | null>(null);
-	useEffect(() => {
-		if (tab !== 'popular' || views) return;
-		loadViews().then((v) => setViews(v ?? {}));
-	}, [tab, views]);
+	const views = useLoaded(loadViews);
+	const stats = useLoaded(loadStats);
 	if (posts.length === 0) {
 		return (
 			<aside className={styles.rail} aria-label="블로그 글">
@@ -90,9 +88,12 @@ export default function PostRail({ posts }: { posts: PostMeta[] }) {
 					<li key={p.slug}>
 						<Link href={`/blog/${p.slug}`} className={styles.entry}>
 							<strong>{p.title}</strong>
-							<span>
-								{p.subcategory ? `${p.subcategory} · ` : ''}
-								{shortDate(p.pubDate)}
+							<span className={styles.info}>
+								<span>
+									{p.subcategory ? `${p.subcategory} · ` : ''}
+									{fullDate(p.pubDate)}
+								</span>
+								<Counts views={views?.[p.slug]} comments={stats?.[p.slug]?.comments} likes={stats?.[p.slug]?.likes} />
 							</span>
 							<svg viewBox="0 0 24 24" aria-hidden="true">
 								<path d="M8 16 16 8M9 8h7v7" />
@@ -100,7 +101,7 @@ export default function PostRail({ posts }: { posts: PostMeta[] }) {
 						</Link>
 					</li>
 				))}
-				{found.length === 0 && (q || tab === 'latest' || views) && (
+				{found.length === 0 && (q || tab === 'latest' || views !== undefined) && (
 					<li>
 						<EmptyMessage kind={q ? 'search' : tab} />
 					</li>

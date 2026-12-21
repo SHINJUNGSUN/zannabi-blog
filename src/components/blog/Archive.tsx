@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { PostMeta } from '@/lib/posts';
 import Cover from './Cover';
-import { loadComments, loadViews, useLoaded } from './counts';
+import { loadStats, loadViews, useLoaded } from './counts';
 import Icon, { type IconName } from './Icon';
 import { Meta, Tags } from './PostInfo';
 import SortMenu, { type Order } from './SortMenu';
@@ -57,7 +57,7 @@ export default function Archive({ posts, search = '' }: { posts: ListPost[]; sea
 	const [expanded, setExpanded] = useState(false);
 	const [mobile, setMobile] = useState(false);
 	const views = useLoaded(loadViews);
-	const comments = useLoaded(loadComments);
+	const stats = useLoaded(loadStats);
 	const written = useRef(search);
 	const input = useRef<HTMLInputElement>(null);
 	const controls = useRef<HTMLDivElement>(null);
@@ -268,7 +268,7 @@ export default function Archive({ posts, search = '' }: { posts: ListPost[]; sea
 						<article key={p.slug} id={`post-${p.slug}`} className={styles.entry}>
 							<div className={styles.thumb}>{p.image ? <Cover post={p} sizes="(max-width: 650px) 30vw, 260px" priority={i < 2} /> : <Icon name="doc" />}</div>
 							<div className={styles.summary}>
-								<Meta post={p} views={views?.[p.slug]} comments={comments?.[p.slug]} />
+								<Meta post={p} views={views?.[p.slug]} stat={stats?.[p.slug]} />
 								<h2>
 									<Link className={styles.permalink} href={`/blog/${p.slug}`}>
 										{p.title}
