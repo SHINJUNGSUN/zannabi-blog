@@ -17,7 +17,9 @@ const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', displ
 export const metadata: Metadata = {
 	metadataBase: new URL('https://deep-thought.space'),
 	title: 'Deep Thought',
-	description: '신중선의 개인 사이트',
+	description: '백엔드 개발자 신중선의 개인 사이트',
+	openGraph: { type: 'website', siteName: 'Deep Thought', locale: 'ko_KR' },
+	twitter: { card: 'summary_large_image' },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

@@ -23,10 +23,22 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/blog/[slug]'>): Promise<Metadata> {
 	const post = await getPost((await params).slug);
 	if (!post) return {};
+	const url = `/blog/${post.slug}`;
 	return {
 		title: `${post.title} · Deep Thought`,
 		description: post.description,
-		openGraph: { type: 'article', title: post.title, description: post.description, publishedTime: post.pubDate, tags: post.tags },
+		alternates: { canonical: url },
+		openGraph: {
+			type: 'article',
+			siteName: 'Deep Thought',
+			locale: 'ko_KR',
+			url,
+			title: post.title,
+			description: post.description,
+			publishedTime: post.pubDate,
+			authors: ['SHIN JUNGSUN'],
+			tags: post.tags,
+		},
 	};
 }
 
@@ -44,9 +56,25 @@ export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
 	const post = await getPost((await params).slug);
 	if (!post) notFound();
 	const others = related(post, getPosts());
+	// 검색엔진이 글의 제목·날짜·작성자를 읽어 가는 구조화 데이터.
+	const url = `https://deep-thought.space/blog/${post.slug}`;
+	const jsonLd = {
+		'@context': 'https://schema.org',
+		'@type': 'BlogPosting',
+		headline: post.title,
+		description: post.description,
+		datePublished: post.pubDate,
+		inLanguage: 'ko',
+		url,
+		mainEntityOfPage: url,
+		image: `${url}/opengraph-image`,
+		keywords: post.tags.join(', '),
+		author: { '@type': 'Person', name: 'SHIN JUNGSUN', url: 'https://deep-thought.space' },
+	};
 
 	return (
 		<main className={`${styles.page} ${styles.wrap} ${styles.reading}`}>
+			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 			<div className={styles.articleBar}>
 				<BackLink />
 				<ShareButton />
