@@ -7,6 +7,7 @@ import HeaderFrame from '@/components/HeaderFrame';
 import MenuBar from '@/components/MenuBar';
 import Sky from '@/components/Sky';
 import StatusPill from '@/components/StatusPill';
+import VisitBeacon from '@/components/VisitBeacon';
 import { applySky } from '@/components/skyTime';
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './globals.css';
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 				</HeaderFrame>
 				{children}
 				<Analytics />
+				<VisitBeacon />
 			</body>
 		</html>
 	);

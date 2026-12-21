@@ -2,13 +2,13 @@ import Link from 'next/link';
 import { formatDate } from '@/lib/format';
 import type { PostMeta } from '@/lib/posts';
 import Icon from './Icon';
-import ViewCount from './ViewCount';
+import ViewCount, { Counts } from './ViewCount';
 import styles from './blog.module.css';
 
 export const listHref = (params: Record<string, string>) => `/blog?${new URLSearchParams(params)}`;
 
-// 분류 경로(테크 › 백엔드), 날짜, 읽는 시간, 글 페이지에서는 조회수. 분류를 누르면 목록이 그 분류로 걸러진다.
-export function Meta({ post, author = false }: { post: PostMeta; author?: boolean }) {
+// 분류 경로(테크 › 백엔드), 날짜, 읽는 시간, 조회수, 댓글 수. 글 페이지에서는 열 때 조회수를 올린다. 분류를 누르면 목록이 그 분류로 걸러진다.
+export function Meta({ post, author = false, views, comments }: { post: PostMeta; author?: boolean; views?: number | null; comments?: number | null }) {
 	return (
 		<div className={styles.meta}>
 			<div className={styles.path} data-kind={post.category === '일상' ? 'cup' : 'code'}>
@@ -28,7 +28,7 @@ export function Meta({ post, author = false }: { post: PostMeta; author?: boolea
 				<Icon name="clock" />
 				{post.minutes}분
 			</span>
-			{author && !post.draft && <ViewCount slug={post.slug} />}
+			{author && !post.draft ? <ViewCount slug={post.slug} /> : <Counts views={views} comments={comments} />}
 		</div>
 	);
 }

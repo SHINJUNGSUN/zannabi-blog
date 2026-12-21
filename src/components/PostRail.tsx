@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { PostMeta } from '@/lib/posts';
+import { loadViews } from './blog/counts';
 import styles from './PostRail.module.css';
 
 const SHOWN = 3;
@@ -45,10 +46,7 @@ export default function PostRail({ posts }: { posts: PostMeta[] }) {
 	const [views, setViews] = useState<Record<string, number> | null>(null);
 	useEffect(() => {
 		if (tab !== 'popular' || views) return;
-		fetch('/api/views')
-			.then((r) => (r.ok ? r.json() : null))
-			.then((data) => setViews(data?.views ?? {}))
-			.catch(() => setViews({}));
+		loadViews().then((v) => setViews(v ?? {}));
 	}, [tab, views]);
 	if (posts.length === 0) {
 		return (
