@@ -5,8 +5,8 @@ pubDate: '2021-10-26'
 category: '테크'
 subcategory: 'Java'
 tags: ['Java', 'JVM', 'GC']
-image: '/posts/java-program-execution/cover.webp'
-alt: '파란 물결이 주황빛으로 바뀌며 위로 휘어 오르는 추상 그림'
+image: '/posts/covers/java.webp'
+alt: '크림색 바탕 아래로 갈색 물결과 반투명한 유리 조각이 겹쳐 있는 추상 그림'
 coverLabel: 'java'
 coverTitle: 'GC 루트'
 draft: false

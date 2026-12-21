@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 646" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+	<defs>
+		<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0 10 5 0 10z" fill="#c5bcd1"/>
+		</marker>
+		<marker id="e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0 10 5 0 10z" fill="#ff9e9e"/>
+		</marker>
+	</defs>
+	<rect width="560" height="646" rx="16" fill="#211b31"/>
+
+	<rect x="200" y="12" width="160" height="34" rx="17" fill="#ffffff10" stroke="#c5bcd1" stroke-opacity=".5"/>
+	<text x="280" y="34" fill="#e6e0ed" font-size="15" text-anchor="middle">HTTP 요청</text>
+	<path d="M280 46V70" stroke="#c5bcd1" stroke-width="1.5" marker-end="url(#a)"/>
+
+	<rect x="16" y="74" width="528" height="516" rx="14" fill="none" stroke="#e5d9f7" stroke-opacity=".28" stroke-dasharray="5 5"/>
+	<text x="32" y="98" fill="#c5bcd1" font-size="14">서블릿 컨테이너 (톰캣)</text>
+
+	<rect x="36" y="112" width="440" height="458" rx="12" fill="#ffda9e0d" stroke="#ffda9e"/>
+	<text x="54" y="138" fill="#ffda9e" font-size="17" font-weight="700">Filter</text>
+	<text x="112" y="138" fill="#c5bcd1" font-size="14">chain.doFilter() 앞</text>
+	<text x="54" y="556" fill="#c5bcd1" font-size="14">chain.doFilter() 뒤</text>
+
+	<rect x="56" y="156" width="400" height="378" rx="10" fill="#d4b5ff0f" stroke="#d4b5ff"/>
+	<text x="74" y="182" fill="#d4b5ff" font-size="16" font-weight="700">DispatcherServlet</text>
+
+	<g font-size="15" text-anchor="middle">
+		<rect x="80" y="198" width="352" height="40" rx="8" fill="#ffffff0d" stroke="#e5d9f7" stroke-opacity=".3"/>
+		<text x="256" y="223" fill="#e6e0ed">핸들러 결정 (HandlerMapping)</text>
+		<rect x="80" y="260" width="352" height="40" rx="8" fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6"/>
+		<text x="256" y="285" fill="#f1e6ff">Interceptor preHandle</text>
+		<rect x="80" y="322" width="352" height="40" rx="8" fill="#fff8ec"/>
+		<text x="256" y="347" fill="#2a223d" font-weight="700">Controller</text>
+		<rect x="80" y="384" width="352" height="40" rx="8" fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6"/>
+		<text x="256" y="409" fill="#f1e6ff">Interceptor postHandle</text>
+		<rect x="80" y="446" width="352" height="40" rx="8" fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6"/>
+		<text x="256" y="471" fill="#f1e6ff">Interceptor afterCompletion</text>
+	</g>
+	<text x="256" y="512" fill="#c5bcd1" font-size="14" text-anchor="middle">컨트롤러가 예외를 던지면 postHandle은 건너뛴다</text>
+	<g stroke="#c5bcd1" stroke-width="1.5" marker-end="url(#a)">
+		<path d="M256 238V258"/>
+		<path d="M256 300V320"/>
+		<path d="M256 362V382"/>
+		<path d="M256 424V444"/>
+	</g>
+
+	<path d="M510 578V218H460" fill="none" stroke="#ff9e9e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#e)"/>
+	<text transform="translate(528 398) rotate(-90)" fill="#ff9e9e" font-size="15" text-anchor="middle">예외·404 → /error 재요청, Filter 건너뜀</text>
+
+	<path d="M280 570V606" stroke="#c5bcd1" stroke-width="1.5" marker-end="url(#a)"/>
+	<rect x="200" y="606" width="160" height="34" rx="17" fill="#ffffff10" stroke="#c5bcd1" stroke-opacity=".5"/>
+	<text x="280" y="628" fill="#e6e0ed" font-size="15" text-anchor="middle">HTTP 응답</text>
+</svg>

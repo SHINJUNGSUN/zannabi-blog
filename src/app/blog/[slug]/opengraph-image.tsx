@@ -27,7 +27,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 			{/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse 안에서는 next/image를 쓸 수 없다. */}
 			{cover && <img src={`data:image/png;base64,${cover.toString('base64')}`} width={size.width} height={size.height} alt="" style={{ position: 'absolute', inset: 0 }} />}
 			{post?.coverTitle && (
-				<div style={{ position: 'absolute', left: 84, bottom: 80, display: 'flex', flexDirection: 'column', gap: 10, color: '#1b1830' }}>
+				<div style={{ position: 'absolute', left: 84, top: 80, display: 'flex', flexDirection: 'column', gap: 10, color: '#1b1830' }}>
 					{post.coverLabel && <div style={{ fontSize: 36, letterSpacing: 0 }}>{post.coverLabel}</div>}
 					<div style={{ fontSize: 118, lineHeight: 1.05, letterSpacing: -2 }}>{post.coverTitle}</div>
 				</div>

@@ -1848,7 +1848,7 @@
 
 .coverText {
 	position: absolute;
-	inset: auto 7cqw 7cqw;
+	inset: 7cqw 7cqw auto;
 	display: flex;
 	flex-direction: column;
 	gap: 0.9cqw;
