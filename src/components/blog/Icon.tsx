@@ -37,6 +37,7 @@ const PATHS = {
 	sort: <path d="M3 5h12M3 11h8M3 17h5m10-9v12m-4-4 4 4 4-4" />,
 	reset: <path d="M4 10a8.3 8.3 0 1 1 1.6 7M3 5v6h6" />,
 	doc: <path d="M7 3.5h7l4 4v13H7zM14 3.5v4h4M10 12h5M10 15.5h5" />,
+	eye: <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />,
 };
 
 export type IconName = keyof typeof PATHS;

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { PostMeta } from '@/lib/posts';
 import styles from './PostRail.module.css';
 
@@ -42,6 +42,14 @@ function EmptyMessage({ kind }: { kind: keyof typeof EMPTY }) {
 export default function PostRail({ posts }: { posts: PostMeta[] }) {
 	const [query, setQuery] = useState('');
 	const [tab, setTab] = useState<Tab>('latest');
+	const [views, setViews] = useState<Record<string, number> | null>(null);
+	useEffect(() => {
+		if (tab !== 'popular' || views) return;
+		fetch('/api/views')
+			.then((r) => (r.ok ? r.json() : null))
+			.then((data) => setViews(data?.views ?? {}))
+			.catch(() => setViews({}));
+	}, [tab, views]);
 	if (posts.length === 0) {
 		return (
 			<aside className={styles.rail} aria-label="블로그 글">
@@ -51,8 +59,8 @@ export default function PostRail({ posts }: { posts: PostMeta[] }) {
 	}
 
 	const q = query.trim().toLowerCase();
-	// 조회수 집계를 붙이기 전까지 인기글은 비워 둔다.
-	const popular: PostMeta[] = [];
+	// 인기글은 한 번 이상 읽힌 글을 조회수 순으로 보여 준다. 집계 저장소가 없으면 비어 있다.
+	const popular = views ? posts.filter((p) => views[p.slug] > 0).sort((a, b) => views[b.slug] - views[a.slug]) : [];
 	const found = q ? posts.filter((p) => `${p.title} ${p.description} ${p.subcategory} ${p.tags.join(' ')}`.toLowerCase().includes(q)) : tab === 'latest' ? posts : popular;
 
 	return (
@@ -94,7 +102,7 @@ export default function PostRail({ posts }: { posts: PostMeta[] }) {
 						</Link>
 					</li>
 				))}
-				{found.length === 0 && (
+				{found.length === 0 && (q || tab === 'latest' || views) && (
 					<li>
 						<EmptyMessage kind={q ? 'search' : tab} />
 					</li>

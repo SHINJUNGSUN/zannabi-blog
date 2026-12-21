@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import Comments from '@/components/blog/Comments';
 import Cover from '@/components/blog/Cover';
 import Icon from '@/components/blog/Icon';
 import { Meta, Tags } from '@/components/blog/PostInfo';
@@ -75,6 +76,7 @@ export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
 						{post.description && <p className={styles.lead}>{post.description}</p>}
 						<div dangerouslySetInnerHTML={{ __html: post.html }} />
 					</div>
+					{!post.draft && <Comments slug={post.slug} />}
 					<div className={styles.after}>
 						<BackLink />
 						<a href="#">

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import { JetBrains_Mono } from 'next/font/google';
 import Brand from '@/components/Brand';
 import HeaderFade from '@/components/HeaderFade';
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 					<MenuBar />
 				</HeaderFrame>
 				{children}
+				<Analytics />
 			</body>
 		</html>
 	);

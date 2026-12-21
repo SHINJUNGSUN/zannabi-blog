@@ -124,14 +124,14 @@
 }
 
 .meta > time,
-.meta > span:not(:last-child) {
+.meta > span:not(:has(> svg)) {
 	display: flex;
 	align-items: center;
 	gap: 12px;
 }
 
 .meta > time::before,
-.meta > span:not(:last-child)::before {
+.meta > span:not(:has(> svg))::before {
 	content: '';
 	width: 3px;
 	height: 3px;
@@ -1875,4 +1875,16 @@
 	.coverText {
 		display: none;
 	}
+}
+
+.comments {
+	margin-top: 56px;
+	padding-top: 32px;
+	border-top: 1px solid var(--line);
+}
+
+.comments h2 {
+	margin: 0 0 20px;
+	color: var(--cream);
+	font-size: 1.2rem;
 }
