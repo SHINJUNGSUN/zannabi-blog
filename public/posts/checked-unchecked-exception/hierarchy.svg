@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+	<rect width="600" height="380" rx="16" fill="#211b31"/>
+	<g stroke="#c5bcd1" stroke-width="1.5" fill="none">
+		<path d="M300 72V96H150V120"/>
+		<path d="M300 96H430V120"/>
+		<path d="M430 164V188H340V212"/>
+		<path d="M430 188H520V212"/>
+		<path d="M150 164V276"/>
+		<path d="M340 256V276"/>
+		<path d="M520 256V276"/>
+	</g>
+	<g font-size="15" font-weight="700" text-anchor="middle">
+		<rect x="230" y="28" width="140" height="44" rx="8" fill="#fff8ec"/>
+		<text x="300" y="56" fill="#2a223d">Throwable</text>
+		<rect x="90" y="120" width="120" height="44" rx="8" fill="#ff9e9e1f" stroke="#ff9e9e"/>
+		<text x="150" y="148" fill="#ffc4c4">Error</text>
+		<rect x="360" y="120" width="140" height="44" rx="8" fill="#ffffff0d" stroke="#e5d9f7" stroke-opacity=".5"/>
+		<text x="430" y="148" fill="#e6e0ed">Exception</text>
+		<rect x="260" y="212" width="160" height="44" rx="8" fill="#ff9e9e1f" stroke="#ff9e9e"/>
+		<text x="340" y="240" fill="#ffc4c4">RuntimeException</text>
+		<rect x="446" y="212" width="148" height="44" rx="8" fill="#ffda9e1a" stroke="#ffda9e"/>
+		<text x="520" y="240" fill="#ffe6ba" font-size="14">나머지 Exception</text>
+	</g>
+	<g font-size="13" text-anchor="middle" fill="#c5bcd1">
+		<text x="150" y="296">OutOfMemoryError</text>
+		<text x="150" y="314">StackOverflowError</text>
+		<text x="340" y="296">NullPointerException</text>
+		<text x="340" y="314">IllegalArgumentException</text>
+		<text x="520" y="296">IOException</text>
+		<text x="520" y="314">SQLException</text>
+	</g>
+	<g font-size="14">
+		<rect x="24" y="342" width="14" height="14" rx="3" fill="#ff9e9e1f" stroke="#ff9e9e"/>
+		<text x="46" y="354" fill="#ffc4c4">Unchecked · 처리하지 않아도 컴파일된다</text>
+		<rect x="330" y="342" width="14" height="14" rx="3" fill="#ffda9e1a" stroke="#ffda9e"/>
+		<text x="352" y="354" fill="#ffe6ba">Checked · 잡거나 선언해야 한다</text>
+	</g>
+</svg>
