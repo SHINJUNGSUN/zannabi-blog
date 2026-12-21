@@ -8,10 +8,10 @@ import { getPosts, getSearchText } from '@/lib/posts';
 
 export const metadata: Metadata = {
 	title: 'Blog · Deep Thought',
-	description: '백엔드 개발자 신중선의 테크와 일상 이야기',
+	description: 'AI Product Engineer 신중선의 테크와 일상 이야기',
 	// 태그·분류로 거른 주소(?tag= 등)도 목록 한 페이지로 본다.
 	alternates: { canonical: '/blog', types: { 'application/rss+xml': '/rss.xml' } },
-	openGraph: { type: 'website', siteName: 'Deep Thought', locale: 'ko_KR', url: '/blog', title: 'Blog · Deep Thought', description: '백엔드 개발자 신중선의 테크와 일상 이야기' },
+	openGraph: { type: 'website', siteName: 'Deep Thought', locale: 'ko_KR', url: '/blog', title: 'Blog · Deep Thought', description: 'AI Product Engineer 신중선의 테크와 일상 이야기' },
 };
 
 export default function Blog() {

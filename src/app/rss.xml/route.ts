@@ -26,7 +26,7 @@ export function GET() {
 <channel>
 <title>Deep Thought</title>
 <link>${SITE}/blog</link>
-<description>백엔드 개발자 신중선의 테크와 일상 이야기</description>
+<description>AI Product Engineer 신중선의 테크와 일상 이야기</description>
 <language>ko</language>
 <atom:link href="${SITE}/rss.xml" rel="self" type="application/rss+xml"/>
 ${posts[0] ? `<lastBuildDate>${rfc822(posts[0].pubDate)}</lastBuildDate>\n` : ''}${items}
