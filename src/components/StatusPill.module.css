@@ -322,7 +322,6 @@ button.time[aria-expanded='true'] {
 }
 
 @media (max-width: 660px) {
-
 	.pill {
 		gap: 10px;
 		padding: 8px 11px;
@@ -335,7 +334,7 @@ button.time[aria-expanded='true'] {
 	}
 }
 
-@media (max-width: 400px) {
+@media (max-width: 480px) {
 	.place {
 		display: none;
 	}
@@ -345,6 +344,13 @@ button.time[aria-expanded='true'] {
 		padding: 8px 9px;
 		font-size: 10.5px;
 		letter-spacing: 0.03em;
+	}
+}
+
+@media (max-width: 400px) {
+	.pill {
+		gap: 5px;
+		padding: 8px 7px;
 	}
 }
 

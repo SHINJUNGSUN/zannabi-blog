@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import styles from './not-found.module.css';
+import styles from './notice.module.css';
 
 export default function NotFound() {
 	return (

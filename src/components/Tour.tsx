@@ -420,7 +420,14 @@ export default function Tour({ api, open, flying, onClose }: Props) {
 
 			<div className={styles.strip}>
 				{FEATURED.map((p, i) => (
-					<button key={p.id} type="button" className={styles.thumb} aria-pressed={i === index} aria-label={`${p.title} 보기`} onClick={() => ctl.current?.select(i)}>
+					<button
+						key={p.id}
+						type="button"
+						className={styles.thumb}
+						aria-pressed={i === index}
+						aria-label={p.tab === p.title ? `${p.title} 보기` : `${p.tab}, ${p.title} 보기`}
+						onClick={() => ctl.current?.select(i)}
+					>
 						<span className={styles.tile} style={{ backgroundImage: `url(/jamsil/tour/${p.id}.webp)` }} />
 						{p.tab}
 					</button>
