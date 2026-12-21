@@ -21,6 +21,8 @@ export type PostMeta = {
 	coverLabel?: string;
 	coverTitle?: string;
 	draft: boolean;
+	// 이 날짜(한국 시각 0시)가 지난 뒤 빌드부터 공개된다. 그 전에는 초안처럼 숨는다.
+	publishAt?: string;
 	minutes: number;
 };
 
@@ -30,6 +32,7 @@ export type Post = PostMeta & { html: string; toc: Heading[] };
 const DIR = path.join(process.cwd(), 'src/content/blog');
 // 개발 서버에서는 draft 글도 보여 줘서 쓰는 중인 글을 확인할 수 있게 한다.
 const SHOW_DRAFTS = process.env.NODE_ENV === 'development';
+const BUILD_TIME = Number(process.env.BUILD_TIME) || 0;
 
 // 글 앞머리(--- 사이의 key: value)와 본문을 나눈다. 값은 'text' 또는 ['a', 'b'] 꼴이다.
 function split(text: string) {
@@ -51,6 +54,7 @@ function read(name: string) {
 	const { data, body } = split(readFileSync(path.join(DIR, name), 'utf8'));
 	const slug = name.replace(/\.md$/, '');
 	const image = str(data.image);
+	const publishAt = str(data.publishAt) || undefined;
 	const meta: PostMeta = {
 		slug,
 		title: str(data.title) || slug,
@@ -64,11 +68,13 @@ function read(name: string) {
 		alt: str(data.alt),
 		coverLabel: str(data.coverLabel) || undefined,
 		coverTitle: str(data.coverTitle) || undefined,
-		draft: str(data.draft) === 'true',
+		draft: str(data.draft) === 'true' || (!!publishAt && Date.parse(`${publishAt}T00:00:00+09:00`) > BUILD_TIME),
+		publishAt,
 		// 한글 기준 1분에 500자 정도로 잡는다.
 		minutes: Math.max(1, Math.round(body.replace(/\s+/g, '').length / 500)),
 	};
-	if (!meta.draft) check(name, meta);
+	// 예약 글은 공개 전에도 검사해서, 공개되는 날 빌드가 깨지지 않게 한다.
+	if (str(data.draft) !== 'true') check(name, meta);
 	return { meta, body };
 }
 
@@ -77,6 +83,7 @@ function check(name: string, meta: PostMeta) {
 	const missing: string[] = (['title', 'description', 'pubDate', 'subcategory', 'alt'] as const).filter((key) => !meta[key]);
 	if (!CATEGORIES.includes(meta.category)) missing.push('category(테크·일상)');
 	if (!meta.image) missing.push('image');
+	if (meta.publishAt && Number.isNaN(Date.parse(`${meta.publishAt}T00:00:00+09:00`))) missing.push('publishAt(YYYY-MM-DD)');
 	if (missing.length) throw new Error(`src/content/blog/${name}: 앞머리에 ${missing.join(', ')} 값이 필요합니다.`);
 	if (!existsSync(path.join(process.cwd(), 'public', meta.image!))) throw new Error(`src/content/blog/${name}: 표지 파일 public${meta.image} 이 없습니다.`);
 }

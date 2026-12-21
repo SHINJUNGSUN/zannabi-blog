@@ -1,0 +1,19 @@
+# 매일 한국 시각 0시 5분쯤 Vercel을 다시 빌드해서 publishAt이 지난 예약 글을 공개한다.
+# 저장소 Secrets에 Vercel Deploy Hook 주소를 VERCEL_DEPLOY_HOOK으로 넣어 둬야 한다.
+name: Scheduled publish
+
+on:
+  schedule:
+    - cron: '5 15 * * *'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Vercel deploy hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "VERCEL_DEPLOY_HOOK secret is missing"; exit 1; fi
+          curl -fsS -X POST "$HOOK"
