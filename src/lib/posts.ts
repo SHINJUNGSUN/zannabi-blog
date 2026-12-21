@@ -17,6 +17,9 @@ export type PostMeta = {
 	// 표지는 공개 글에 필수다. 초안만 비어 있을 수 있다.
 	image?: string;
 	alt: string;
+	// 표지 위에 얹는 글자. 작은 라벨(coverLabel)과 큰 제목(coverTitle). 없으면 그림만 보인다.
+	coverLabel?: string;
+	coverTitle?: string;
 	draft: boolean;
 	minutes: number;
 };
@@ -59,6 +62,8 @@ function read(name: string) {
 		// 상대 경로는 public/posts/<slug>/ 아래 파일로 본다.
 		image: image ? (image.startsWith('/') ? image : `/posts/${slug}/${image}`) : undefined,
 		alt: str(data.alt),
+		coverLabel: str(data.coverLabel) || undefined,
+		coverTitle: str(data.coverTitle) || undefined,
 		draft: str(data.draft) === 'true',
 		// 한글 기준 1분에 500자 정도로 잡는다.
 		minutes: Math.max(1, Math.round(body.replace(/\s+/g, '').length / 500)),

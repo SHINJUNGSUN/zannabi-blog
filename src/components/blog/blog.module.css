@@ -1837,3 +1837,42 @@
 		width: calc(100% - 32px);
 	}
 }
+
+/* 표지 위 글자. 칸 너비(cqw)에 맞춰 커지고 작아지며, 관련 글처럼 아주 좁은 칸에서는 감춘다. */
+.thumb,
+.cover,
+.relatedThumb {
+	container-type: inline-size;
+}
+
+.coverText {
+	position: absolute;
+	inset: auto 7cqw 7cqw;
+	display: flex;
+	flex-direction: column;
+	gap: 0.9cqw;
+	color: #1b1830;
+	text-align: left;
+	letter-spacing: -0.02em;
+	pointer-events: none;
+}
+
+.coverText small {
+	font:
+		500 max(9px, 3.1cqw) / 1.2 var(--font-mono),
+		monospace;
+	letter-spacing: 0;
+}
+
+.coverText strong {
+	font-size: 10cqw;
+	font-weight: 560;
+	line-height: 1.05;
+	word-break: keep-all;
+}
+
+@container (max-width: 140px) {
+	.coverText {
+		display: none;
+	}
+}

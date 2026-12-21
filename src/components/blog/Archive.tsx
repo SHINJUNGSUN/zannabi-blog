@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Cover from './Cover';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
@@ -263,7 +263,7 @@ export default function Archive({ posts, search = '' }: { posts: ListPost[]; sea
 
 					{shown.map((p, i) => (
 						<article key={p.slug} id={`post-${p.slug}`} className={styles.entry}>
-							<div className={styles.thumb}>{p.image ? <Image src={p.image} alt="" fill sizes="(max-width: 650px) 30vw, 260px" priority={i < 2} /> : <Icon name="doc" />}</div>
+							<div className={styles.thumb}>{p.image ? <Cover post={p} sizes="(max-width: 650px) 30vw, 260px" priority={i < 2} /> : <Icon name="doc" />}</div>
 							<div className={styles.summary}>
 								<Meta post={p} />
 								<h2>

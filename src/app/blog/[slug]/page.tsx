@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import Cover from '@/components/blog/Cover';
 import Icon from '@/components/blog/Icon';
 import { Meta, Tags } from '@/components/blog/PostInfo';
 import { BackLink, CodeCopy, ShareButton, Toc } from '@/components/blog/ReadingTools';
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<'/blog/[slug]'>): P
 	return {
 		title: `${post.title} · Deep Thought`,
 		description: post.description,
-		openGraph: { type: 'article', title: post.title, description: post.description, publishedTime: post.pubDate, tags: post.tags, images: post.image ? [post.image] : undefined },
+		openGraph: { type: 'article', title: post.title, description: post.description, publishedTime: post.pubDate, tags: post.tags },
 	};
 }
 
@@ -68,7 +68,7 @@ export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
 					)}
 					{post.image && (
 						<div className={styles.cover}>
-							<Image src={post.image} alt={post.alt} fill priority sizes="(max-width: 960px) 92vw, 720px" />
+							<Cover post={post} alt={post.alt} priority sizes="(max-width: 960px) 92vw, 720px" />
 						</div>
 					)}
 					<div className={styles.prose} data-prose>
@@ -101,7 +101,9 @@ export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
 					<h2>함께 읽으면 좋은 글</h2>
 					{others.map((o) => (
 						<Link key={o.slug} href={`/blog/${o.slug}`}>
-							<div className={styles.relatedThumb}>{o.image && <Image src={o.image} alt="" fill sizes="112px" />}</div>
+							<div className={styles.relatedThumb}>
+								<Cover post={o} sizes="112px" />
+							</div>
 							<div>
 								<small>
 									{o.category} · {formatDate(o.pubDate)}
