@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+	<defs>
+		<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0 10 5 0 10z" fill="#c5bcd1"/>
+		</marker>
+	</defs>
+	<rect width="600" height="360" rx="16" fill="#211b31"/>
+
+	<text x="150" y="40" fill="#e6e0ed" font-size="16" font-weight="700" text-anchor="middle">try-finally</text>
+	<text x="450" y="40" fill="#e6e0ed" font-size="16" font-weight="700" text-anchor="middle">try-with-resources</text>
+	<path d="M300 24V312" stroke="#e5d9f7" stroke-opacity=".2"/>
+
+	<g font-size="14" text-anchor="middle">
+		<rect x="40" y="62" width="220" height="44" rx="8" fill="#ff9e9e1f" stroke="#ff9e9e"/>
+		<text x="150" y="89" fill="#ffc4c4">query() → 쿼리 실패</text>
+		<rect x="40" y="140" width="220" height="44" rx="8" fill="#ff9e9e1f" stroke="#ff9e9e"/>
+		<text x="150" y="167" fill="#ffc4c4">finally: close() → 닫기 실패</text>
+		<rect x="40" y="250" width="220" height="56" rx="8" fill="#fff8ec"/>
+		<text x="150" y="274" fill="#2a223d" font-weight="700">밖으로: 닫기 실패</text>
+		<text x="150" y="294" fill="#5b4d6e" font-size="13">쿼리 실패는 사라짐</text>
+
+		<rect x="340" y="62" width="220" height="44" rx="8" fill="#ff9e9e1f" stroke="#ff9e9e"/>
+		<text x="450" y="89" fill="#ffc4c4">query() → 쿼리 실패</text>
+		<rect x="340" y="140" width="220" height="44" rx="8" fill="#ff9e9e1f" stroke="#ff9e9e"/>
+		<text x="450" y="167" fill="#ffc4c4">자동 close() → 닫기 실패</text>
+		<rect x="340" y="250" width="220" height="56" rx="8" fill="#fff8ec"/>
+		<text x="450" y="274" fill="#2a223d" font-weight="700">밖으로: 쿼리 실패</text>
+		<text x="450" y="294" fill="#5b4d6e" font-size="13">Suppressed: 닫기 실패</text>
+	</g>
+	<g stroke="#c5bcd1" stroke-width="1.5" marker-end="url(#a)">
+		<path d="M150 106V136"/>
+		<path d="M150 184V246"/>
+		<path d="M450 106V136"/>
+		<path d="M450 184V246"/>
+	</g>
+	<text x="160" y="222" fill="#ff9e9e" font-size="13">새 예외가 덮어씀</text>
+	<text x="460" y="222" fill="#ffda9e" font-size="13">addSuppressed로 붙임</text>
+	<text x="300" y="334" fill="#c5bcd1" font-size="13" text-anchor="middle">본문도 close()도 실패한 경우</text>
+</svg>
