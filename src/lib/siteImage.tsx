@@ -35,7 +35,6 @@ export async function siteImage({ label, title, text }: { label: string; title: 
 				<div style={{ fontSize: 92, fontWeight: 700, lineHeight: 1.1, letterSpacing: -2 }}>{title}</div>
 				<div style={{ fontSize: 34, color: '#d9cfe4' }}>{text}</div>
 			</div>
-			<div style={{ fontSize: 24, color: '#c8bed5', letterSpacing: 4 }}>JAMSIL · 37.51°N 127.10°E</div>
 		</div>,
 		{
 			...siteImageSize,
