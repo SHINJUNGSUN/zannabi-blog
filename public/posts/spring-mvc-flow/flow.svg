@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 722" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+	<defs>
+		<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0 10 5 0 10z" fill="#c5bcd1"/>
+		</marker>
+		<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0 10 5 0 10z" fill="#ffda9e"/>
+		</marker>
+	</defs>
+	<rect width="600" height="722" rx="16" fill="#211b31"/>
+
+	<rect x="125" y="12" width="160" height="34" rx="17" fill="#ffffff10" stroke="#c5bcd1" stroke-opacity=".5"/>
+	<text x="205" y="34" fill="#e6e0ed" font-size="15" text-anchor="middle">HTTP 요청</text>
+	<path d="M205 46V72" stroke="#c5bcd1" stroke-width="1.5" marker-end="url(#a)"/>
+
+	<rect x="16" y="76" width="568" height="584" rx="14" fill="#d4b5ff0a" stroke="#d4b5ff"/>
+	<text x="34" y="102" fill="#d4b5ff" font-size="16" font-weight="700">DispatcherServlet.doDispatch()</text>
+
+	<g font-size="15" text-anchor="middle">
+		<rect x="40" y="118" width="330" height="40" rx="8" fill="#ffffff0d" stroke="#e5d9f7" stroke-opacity=".3"/>
+		<text x="205" y="143" fill="#e6e0ed">① 핸들러 찾기 · HandlerMapping</text>
+		<rect x="40" y="176" width="330" height="40" rx="8" fill="#ffffff0d" stroke="#e5d9f7" stroke-opacity=".3"/>
+		<text x="205" y="201" fill="#e6e0ed">② 어댑터 고르기 · HandlerAdapter</text>
+		<rect x="40" y="234" width="330" height="40" rx="8" fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6"/>
+		<text x="205" y="259" fill="#f1e6ff">③ Interceptor preHandle</text>
+
+		<rect x="40" y="292" width="330" height="186" rx="10" fill="none" stroke="#e5d9f7" stroke-opacity=".3" stroke-dasharray="5 5"/>
+		<text x="56" y="314" fill="#c5bcd1" font-size="14" text-anchor="start">④ HandlerAdapter.handle()</text>
+		<rect x="58" y="326" width="294" height="36" rx="8" fill="#ffffff0d" stroke="#e5d9f7" stroke-opacity=".3"/>
+		<text x="205" y="349" fill="#e6e0ed">인자 해석 · ArgumentResolver</text>
+		<rect x="58" y="376" width="294" height="36" rx="8" fill="#fff8ec"/>
+		<text x="205" y="399" fill="#2a223d" font-weight="700">Controller</text>
+		<rect x="58" y="426" width="294" height="36" rx="8" fill="#ffda9e1a" stroke="#ffda9e"/>
+		<text x="205" y="449" fill="#ffe6ba">반환값 처리 · ReturnValueHandler</text>
+
+		<rect x="40" y="496" width="330" height="40" rx="8" fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6"/>
+		<text x="205" y="521" fill="#f1e6ff">⑤ Interceptor postHandle</text>
+		<rect x="40" y="554" width="330" height="40" rx="8" fill="#ffffff0d" stroke="#e5d9f7" stroke-opacity=".3"/>
+		<text x="205" y="579" fill="#e6e0ed">⑥ 뷰 렌더링 · ViewResolver → View</text>
+		<rect x="40" y="612" width="330" height="40" rx="8" fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6"/>
+		<text x="205" y="637" fill="#f1e6ff">⑦ Interceptor afterCompletion</text>
+	</g>
+	<g stroke="#c5bcd1" stroke-width="1.5" marker-end="url(#a)">
+		<path d="M205 158V174"/>
+		<path d="M205 216V232"/>
+		<path d="M205 274V290"/>
+		<path d="M205 362V374"/>
+		<path d="M205 412V424"/>
+		<path d="M205 478V494"/>
+		<path d="M205 536V552"/>
+		<path d="M205 594V610"/>
+	</g>
+
+	<g font-size="14">
+		<path d="M386 444H356" stroke="#ffda9e" stroke-width="1.5" marker-end="url(#g)"/>
+		<text x="392" y="428" fill="#ffda9e">@ResponseBody면</text>
+		<text x="392" y="448" fill="#ffda9e">메시지 컨버터가 여기서</text>
+		<text x="392" y="468" fill="#ffda9e">JSON을 바로 쓴다</text>
+
+		<path d="M386 574H374" stroke="#c5bcd1" stroke-width="1.5" marker-end="url(#a)"/>
+		<text x="392" y="568" fill="#c5bcd1">뷰 이름을 돌려줬을 때만.</text>
+		<text x="392" y="588" fill="#c5bcd1">@ResponseBody면 건너뛴다</text>
+	</g>
+
+	<path d="M205 660V684" stroke="#c5bcd1" stroke-width="1.5" marker-end="url(#a)"/>
+	<rect x="125" y="684" width="160" height="34" rx="17" fill="#ffffff10" stroke="#c5bcd1" stroke-opacity=".5"/>
+	<text x="205" y="706" fill="#e6e0ed" font-size="15" text-anchor="middle">HTTP 응답</text>
+</svg>
