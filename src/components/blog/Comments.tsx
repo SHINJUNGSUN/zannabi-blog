@@ -4,11 +4,11 @@ import Giscus from '@giscus/react';
 import styles from './blog.module.css';
 
 // 댓글은 giscus로 GitHub Discussions에 저장한다. 글마다 slug를 제목으로 한 토론이 하나씩 생긴다.
-// CATEGORY_ID는 저장소에서 Discussions를 켜고 giscus 앱을 설치한 뒤 https://giscus.app 에서 받는다. 비어 있으면 댓글을 감춘다.
+// Announcements 카테고리는 저장소 주인과 giscus만 토론을 열 수 있어서, 방문자는 댓글만 단다. CATEGORY_ID가 비어 있으면 댓글을 감춘다.
 const REPO = 'SHINJUNGSUN/zannabi-blog';
 const REPO_ID = 'R_kgDOWR6-bw';
-const CATEGORY = 'Comments';
-const CATEGORY_ID = '';
+const CATEGORY = 'Announcements';
+const CATEGORY_ID = 'DIC_kwDOWR6-b84DN-6R';
 
 export default function Comments({ slug }: { slug: string }) {
 	if (!CATEGORY_ID) return null;
