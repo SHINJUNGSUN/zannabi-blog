@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 330" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+	<defs>
+		<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0 10 5 0 10z" fill="#c5bcd1"/>
+		</marker>
+		<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0 10 5 0 10z" fill="#ffda9e"/>
+		</marker>
+	</defs>
+	<rect width="600" height="330" rx="16" fill="#211b31"/>
+
+	<rect x="16" y="16" width="360" height="200" rx="14" fill="#d4b5ff0a" stroke="#d4b5ff"/>
+	<text x="34" y="42" fill="#d4b5ff" font-size="16" font-weight="700">Young</text>
+	<text x="92" y="42" fill="#c5bcd1" font-size="14">Young GC · 살아남은 것만 복사</text>
+
+	<rect x="34" y="58" width="200" height="140" rx="10" fill="#ffffff0d" stroke="#e5d9f7" stroke-opacity=".3"/>
+	<text x="134" y="94" fill="#e6e0ed" font-size="16" font-weight="700" text-anchor="middle">Eden</text>
+	<text x="134" y="120" fill="#c5bcd1" font-size="14" text-anchor="middle">새 객체가 생기는 곳</text>
+	<text x="134" y="168" fill="#ff9e9e" font-size="14" text-anchor="middle">대부분 여기서 죽는다</text>
+
+	<rect x="258" y="58" width="100" height="62" rx="10" fill="#ffda9e14" stroke="#ffda9e"/>
+	<text x="308" y="85" fill="#ffe6ba" font-size="15" text-anchor="middle">Survivor</text>
+	<text x="308" y="106" fill="#c5bcd1" font-size="13" text-anchor="middle">From</text>
+	<rect x="258" y="136" width="100" height="62" rx="10" fill="#ffda9e14" stroke="#ffda9e"/>
+	<text x="308" y="163" fill="#ffe6ba" font-size="15" text-anchor="middle">Survivor</text>
+	<text x="308" y="184" fill="#c5bcd1" font-size="13" text-anchor="middle">To</text>
+
+	<path d="M234 128H252" stroke="#c5bcd1" stroke-width="1.5" marker-end="url(#a)"/>
+	<path d="M330 120V132" stroke="#ffda9e" stroke-width="1.5" marker-end="url(#g)"/>
+	<path d="M286 132V124" stroke="#ffda9e" stroke-width="1.5" marker-end="url(#g)"/>
+
+	<rect x="420" y="16" width="164" height="200" rx="14" fill="#fff8ec0d" stroke="#fff8ec" stroke-opacity=".7"/>
+	<text x="438" y="42" fill="#fff8ec" font-size="16" font-weight="700">Old</text>
+	<text x="502" y="110" fill="#e6e0ed" font-size="14" text-anchor="middle">오래 산 객체</text>
+	<text x="502" y="160" fill="#c5bcd1" font-size="13" text-anchor="middle">가득 차면</text>
+	<text x="502" y="180" fill="#c5bcd1" font-size="13" text-anchor="middle">Old까지 치운다</text>
+
+	<path d="M358 167H414" stroke="#ffda9e" stroke-width="1.5" marker-end="url(#g)"/>
+	<text x="388" y="158" fill="#ffda9e" font-size="13" text-anchor="middle">나이 15</text>
+
+	<g font-size="14" fill="#c5bcd1">
+		<text x="34" y="252">· Young GC가 한 번 돌 때마다 살아남은 객체의 나이가 1씩 는다.</text>
+		<text x="34" y="276">· 두 Survivor 칸은 번갈아 쓴다. 한쪽은 늘 비어 있다.</text>
+		<text x="34" y="300">· 나이가 기준(기본 15)에 닿거나 Survivor가 모자라면 Old로 옮긴다.</text>
+	</g>
+</svg>
