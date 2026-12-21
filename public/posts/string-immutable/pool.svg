@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+	<defs>
+		<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0 10 5 0 10z" fill="#ffda9e"/>
+		</marker>
+		<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0 10 5 0 10z" fill="#c5bcd1"/>
+		</marker>
+	</defs>
+	<rect width="600" height="420" rx="16" fill="#211b31"/>
+
+	<text x="28" y="44" fill="#e6e0ed" font-size="16" font-weight="700">변수</text>
+	<g font-size="14">
+		<rect x="28" y="60" width="150" height="36" rx="8" fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6"/>
+		<text x="42" y="83" fill="#f1e6ff">a = "ab"</text>
+		<rect x="28" y="106" width="150" height="36" rx="8" fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6"/>
+		<text x="42" y="129" fill="#f1e6ff">b = "ab"</text>
+		<rect x="28" y="152" width="150" height="36" rx="8" fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6"/>
+		<text x="42" y="175" fill="#f1e6ff">e = "a" + "b"</text>
+		<rect x="28" y="240" width="150" height="36" rx="8" fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6"/>
+		<text x="42" y="263" fill="#f1e6ff">c = new String</text>
+		<rect x="28" y="306" width="150" height="36" rx="8" fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6"/>
+		<text x="42" y="329" fill="#f1e6ff">d = half + "b"</text>
+	</g>
+
+	<rect x="300" y="26" width="276" height="348" rx="14" fill="none" stroke="#e5d9f7" stroke-opacity=".35"/>
+	<text x="318" y="52" fill="#e6e0ed" font-size="16" font-weight="700">힙</text>
+
+	<rect x="318" y="66" width="220" height="140" rx="12" fill="#ffda9e0f" stroke="#ffda9e" stroke-dasharray="5 4"/>
+	<text x="334" y="90" fill="#ffda9e" font-size="14" font-weight="700">문자열 상수 풀</text>
+	<rect x="368" y="112" width="120" height="44" rx="8" fill="#fff8ec"/>
+	<text x="428" y="140" fill="#2a223d" font-size="16" font-weight="700" text-anchor="middle">"ab"</text>
+	<text x="334" y="190" fill="#c5bcd1" font-size="13">리터럴은 하나만 만든다</text>
+
+	<rect x="350" y="240" width="110" height="36" rx="8" fill="#ffffff0d" stroke="#e5d9f7" stroke-opacity=".4"/>
+	<text x="405" y="264" fill="#e6e0ed" font-size="15" text-anchor="middle">"ab"</text>
+	<rect x="350" y="306" width="110" height="36" rx="8" fill="#ffffff0d" stroke="#e5d9f7" stroke-opacity=".4"/>
+	<text x="405" y="330" fill="#e6e0ed" font-size="15" text-anchor="middle">"ab"</text>
+	<text x="334" y="230" fill="#c5bcd1" font-size="13">실행 중에 따로 생긴 객체</text>
+
+	<g stroke="#ffda9e" stroke-width="1.5" fill="none" marker-end="url(#a)">
+		<path d="M178 78C270 78 300 122 364 128"/>
+		<path d="M178 124H364"/>
+		<path d="M178 170C270 170 300 140 364 140"/>
+	</g>
+	<g stroke="#c5bcd1" stroke-width="1.5" fill="none" marker-end="url(#g)">
+		<path d="M178 258H346"/>
+		<path d="M178 324H346"/>
+	</g>
+	<path d="M460 324H558V134H492" stroke="#ffda9e" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#a)"/>
+	<text x="472" y="316" fill="#ffda9e" font-size="13">d.intern()</text>
+
+	<text x="28" y="402" fill="#c5bcd1" font-size="13">== 는 같은 객체인지, equals는 내용이 같은지 본다</text>
+</svg>
