@@ -277,23 +277,16 @@ export default function Archive({ posts, search = '' }: { posts: ListPost[]; sea
 						</article>
 					))}
 
-					{list.length === 0 &&
-						(posts.length === 0 ? (
-							<div className={styles.empty}>
-								<Icon name="doc" />
-								<h2>아직 쓴 글이 없어요</h2>
-								<p>첫 글을 준비하고 있어요. 곧 이곳에 올라와요.</p>
-							</div>
-						) : (
-							<div className={styles.empty}>
-								<Icon name="search" />
-								<h2>일치하는 글이 없어요</h2>
-								<p>검색어를 줄이거나 선택한 태그를 지워 보세요.</p>
-								<button type="button" onClick={clear}>
-									전체 글 보기 <Icon name="right" />
-								</button>
-							</div>
-						))}
+					{list.length === 0 && (
+						<div className={styles.empty}>
+							<Icon name="search" />
+							<h2>일치하는 글이 없어요</h2>
+							<p>검색어를 줄이거나 선택한 태그를 지워 보세요.</p>
+							<button type="button" onClick={clear}>
+								전체 글 보기 <Icon name="right" />
+							</button>
+						</div>
+					)}
 
 					{pageCount > 1 && (
 						<nav className={styles.pages} aria-label="목록 페이지">

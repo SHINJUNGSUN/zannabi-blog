@@ -64,6 +64,10 @@
 	}
 }
 
+:global([data-wide]) .brand {
+	left: var(--edge);
+}
+
 /* 둘러보기 화면은 자체 상단 줄을 쓰므로 사이트 헤더를 감춘다. */
 :global(html[data-tour]) .brand {
 	opacity: 0;

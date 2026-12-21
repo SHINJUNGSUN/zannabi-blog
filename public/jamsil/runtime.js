@@ -5412,9 +5412,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const apron=i=>abs(i-ramp)<=4;
   const newSteps=i=>i>=88&&i<=157||i>=366&&i<=449;
   const atLanding=i=>fromStairs(i)<=(newSteps(i)?2:3);
+  const shopPaths=[[285,92.594,23.543],[253,99.452,4.415]];
   window.jamsilShore=()=>samples.map((p,i)=>{
     // Cut the paving and the walnut backing behind the top riser.
-    const {x,z}=shore(i,apron(i)?6.22:atLanding(i)?3.71:2.65);
+    const shopLanding=shopPaths.some(([station])=>abs(i-station)<=3);
+    const {x,z}=shore(i,apron(i)?6.22:shopLanding?4.14:atLanding(i)?3.71:2.65);
     return [x,z];
   });
   window.jamsilCutouts=()=>[jamsilShore(),jamsilTunnelCut(),jamsilCourtCut()];
@@ -5529,6 +5531,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     // A continuous grass slope and stone toe. Recesses under the road
     // allow walkers to follow both lobes without crossing through traffic.
     const pathY=-.392;
+    // Separate cuts for the florist and bakery so the long promenade, its
+    // stair stations and the seeded planting sequence stay unchanged.
+    const entries=shopPaths.map(([i,x,z])=>{
+      const start=shore(i,2.14),dx=x-start.x,dz=z-start.z,len=hypot(dx,dz);
+      const a=Math.atan2(dx,dz),s=sin(a),c=cos(a);
+      const at=(u,y,v)=>[start.x+c*u+s*v,y,start.z-s*u+c*v];
+      const local=q=>[(q.x-start.x)*c-(q.z-start.z)*s,(q.x-start.x)*s+(q.z-start.z)*c];
+      return {i,a,at,local,len};
+    });
     // Use the same bank normals for the plaza connections and the shoreline.
     surface.parkPoint=shore;
     const decks=[[191,9.36,3.91],[484,7.71,3.13],[300,6.05,3.34]];
@@ -5542,6 +5553,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if(j>=6)level=T.MathUtils.lerp(r<3.3?-.405:-.035,level,T.MathUtils.smoothstep(fromStairs(i),newSteps(i)?1:2,newSteps(i)?2:3));
       if(j>=7&&narrowTurn(i)<8)level=max(level,.063);
       if(j>=6&&apron(i))level=-.405+.098*(r-2.15);
+      if(j>=6&&i>=249&&i<=291){
+        // Cut back the crest under both landings and the florist's glazing.
+        if(q.x>91.57&&q.z>20.63&&q.z<26.14)level=min(level,.025);
+        for(const entry of entries){
+          if(abs(i-entry.i)>6)continue;
+          const [u,v]=entry.local(q);
+          if(abs(u)<1.41&&v>-.68&&v<entry.len+.82)
+            level=min(level,T.MathUtils.lerp(-.409,.024,T.MathUtils.smoothstep(v,1.01,2.27)));
+        }
+      }
       if(j>=6&&abs(q.x-jamsilBridge.x)<jamsilBridge.width/2+.18&&abs(q.z-jamsilBridge.z)<jamsilBridge.opening/2+.18)level=-.403;
       if(i===n)level=p[3*j+1];
       p.push(q.x,level,q.z);
@@ -5556,6 +5577,25 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const bank=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));
     bank.name='송파나루길 · 풀밭과 호안';bank.receiveShadow=bank.castShadow=true;
     bank.userData.noReflection=true;node.add(bank);
+    for(const {at,a,len} of entries){
+      const w=1.46,run=1.36;
+      // Four shallow steps from the sunken loop to a level granite apron.
+      for(let k=0;k<4;k++){
+        const top=pathY+.12*(k+1);
+        box(...at(0,top-.305,.17+.34*k),w,.61,.341,0xb8aca0,paint,0,a);
+        box(...at(0,top+.006,.04+.34*k),w,.016,.049,0xe6ded3,paint,0,a);
+      }
+      const n=Math.ceil((len-run-.19)/.64),pitch=(len-run-.19)/n;
+      box(...at(0,-.228,run+n*pitch*.5),w,.56,n*pitch,0x827971,paint,0,a);
+      for(let k=0;k<n;k++)
+        box(...at(0,.069,run+pitch*(k+.5)),w,.036,pitch-.011,k%2?0xb9afa1:0xc2b8a9,paint,0,a);
+      for(const side of [-1,1]){
+        const u=side*(w/2+.05);
+        box(...at(u,-.202,1.049),.14,.63,1.74,0x958372,paint,0,a);
+        for(const [v,y] of [[.21,.436],[1.53,.866]])cyl(...at(u,y-.389,v),.032,.788,iron,metal);
+        beam(at(u,.436,.21),at(u,.866,1.53),.039,iron,metal);
+      }
+    }
     for(const i of stairs){
       const {angle}=shore(i);
       for(let j=0;j<4;j++){
@@ -5639,7 +5679,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
       }
       if(i%5===0){
-        const q=shore(i,3.21+rnd()*.76);
+        // Keep the three trees but shift their roots to the path shoulders.
+        const q=shore(i===285?287.84:i===280?278.62:i,3.21+rnd()*.76);
         if(z<2&&abs(x+4.36)<2.99||abs(q.x-28.5)<6.71||i>254&&i<277||i>20&&i<33)continue;
         const blossom=(i%25!==0&&rnd()>.08);
         const h=(z>25?2.83:3.47)+rnd()*1.93;
@@ -5650,7 +5691,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
       }
       if(i%6===1){
-        const q=shore(i+.27,5.22+rnd()*.5);
+        const q=shore(i===283?277.39:i+.27,5.22+rnd()*.5);
         if(q.z< -5&&abs(q.x+4.36)<2.95||abs(q.x-28.5)<6.72||i>=251&&i<278||i>138&&i<163||i>20&&i<36)continue;
         const height=2.72+2.78*rnd(),pine=rnd()<.43;
         if(!apron(i)&&abs(q.x-28.5)>9.94)trees.push({x:q.x,y:.05,z:q.z,height,pine});
@@ -5663,7 +5704,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const y=(s,t)=>p[3*(s*profile.length+t)+1];
       return (1-max(a,b))*y(i,j)+min(a,b)*y(i+1,j+1)+abs(a-b)*y(i+(a>b?1:0),j+(a>b?0:1));
     });
-    buildShrubs(kit,shrubs,surface.season,stairs.concat(ramp).map(i=>shore(i,4.305)));
+    const clearings=stairs.concat(ramp).map(i=>shore(i,4.305));
+    for(const {at,a} of entries){
+      const [x,,z]=at(0,0,2.01);
+      clearings.push({x,z,angle:a});
+    }
+    buildShrubs(kit,shrubs,surface.season,clearings);
     // Decks project over the water. Leave the walking loop behind each
     // one intact so that a stroller can pass below the avenue twice.
     // A postcard-sized study on the east deck. The brush rests on the
@@ -6354,30 +6400,56 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
       }
     };
-    // Small, staggered lots preserve sightlines from the front corner.
+    // +Z faces south. The two rows share a pedestrian lane, so the south
+    // row turns back toward it. Three corner premises open on the lake road.
+    // Turn the whole lot, including the doorway, fascia, lights and canopy.
+    const north=-PI;
+    // A narrow yard door fits between the rear pair of ground-floor windows.
+    // Keep it plain: no shop lighting, awning or duplicated storefront.
+    function serviceDoor(x,y,z,d,yaw,color){
+      const c=cos(yaw),s=sin(yaw);
+      function panel(u,t,r,w,h,depth,col){
+        const v=-d*.5-r;
+        box(x+c*u+s*v,y+t,z+c*v-s*u,w,h,depth,col,metal,0,yaw);
+      }
+      panel(0,.761,.038,.806,1.522,.083,iron);
+      panel(0,.77,.091,.698,1.411,.034,color);
+      panel(0,1.198,.118,.522,.289,.026,0x394853);
+      panel(-.233,.722,.145,.039,.214,.061,bronze);
+      panel(0,.082,.189,.895,.148,.46,granite);
+    }
     const homes=[
-      [-41.9,51.18,5.73,5.27,3,4,'화방',-.18],[-35.51,52.49,5.38,4.87,4,5,'만두',-.165],
+      [-41.9,51.18,5.73,5.27,3,4,'화방',north-.18],[-35.51,52.49,5.38,4.87,4,5,'만두',-.165],
       [-29.17,54.09,5.47,5.18,2,0,'책방',-.17],[-20,56.61,5.21,4.88,3,1,'한끼',-.09],
-      [-14.22,57.33,5.27,4.74,4,3,'보리',-.086],[-8.07,57.21,5.89,5.26,2,4,'공방',.06],
+      [-14.22,57.33,5.27,4.74,4,3,'보리',-.086],[-8.07,57.21,5.89,5.26,2,4,'공방',north+.06],
       [7.69,56.35,5.11,5.18,2,7,'호수사진관',.078],[13.7,55.95,5.97,4.75,3,2,'소리',.03],
-      [-17.22,66.19,5.4,4.84,2,5,'다과',.11],[-10.94,65.71,5.65,5.21,1,0,'세탁',.036],
+      [-17.22,66.19,5.4,4.84,2,5,'다과',north+.11],[-10.94,65.71,5.65,5.21,1,0,'세탁',north+.036],
       [40.18,55.19,5.69,5.44,2,1,'빵집',-.031],[46.03,56.26,4.73,4.43,4,6,'문구',-.073],
       [54.7,56.27,6.76,5.91,2,0,'스튜디오',-.042],[61.46,56.42,5.52,5.88,4,5,'필름',.048],
       [67.91,56.13,5.8,5.42,2,4,'꽃집',.089],[89.9,50.47,5.2,4.86,2,1,'공방',.309],
-      [95.94,48.57,6.21,5.31,3,6,'도자기',.15],[42.47,65.06,5.17,4.31,1,7,'유리',.036],
-      [48.4,65.61,5.36,4.54,2,5,'마켓',-.036],[78.73,64.48,5.31,5.25,2,2,'찻집',.118],
-      [85.28,62.96,5.31,4.88,3,3,'소품',.129],[92,62.43,6.35,5.37,3,0,'레코드',.14]
+      [95.94,48.57,6.21,5.31,3,6,'도자기',north+.15],[42.47,65.06,5.17,4.31,1,7,'유리',north+.036],
+      [48.4,65.61,5.36,4.54,2,5,'마켓',north-.036],[78.73,64.48,5.31,5.25,2,2,'찻집',north+.118],
+      [85.28,62.96,5.31,4.88,3,3,'소품',north+.129],[92,62.43,6.35,5.37,3,0,'레코드',north+.14]
     ];
     for(const [x,z,w,d,floors,style,label,yaw] of homes){
       box(x,.047,z,w+.34,.159,d+.52,granite,paint,0,yaw);
       house({x,y:.126,z,w,d,floors,style,label,yaw,awning:awnings[label]});
+      if(label==='유리'||label==='다과'||label==='소품')
+        serviceDoor(x,.126,z,d,yaw,style===3?0x986444:0x597772);
     }
-    // The western forecourt is stepped back from Seokchonhosu-ro.
+    // The pharmacy opens east onto Songpa-daero. Exchange its local extents
+    // for the quarter turn so the walls stay on the original footprint.
     for(const [i,[x,z,w,d,h,label,yaw]] of [
-      [-40.63,63.56,7.8,6.51,9.4,'송파',-.154],[-31.78,64.81,7.89,6.67,6.38,'문고',-.081],
-      [20.03,55.65,5.38,5.1,6.21,'호수약국',.047],[16.94,65.17,8.2,5.48,6.41,'커피',0],
-      [100.02,59.26,5,6.79,7.29,'갤러리',.39]
-    ].entries())shops.build({x,z,w,d,h,kind:i===0||i>4?'office':i===1?'trade':'brick',variant:i,label,yaw});
+      [-40.63,63.56,7.8,6.51,9.4,'송파',north-.154],[-31.78,64.81,7.89,6.67,6.38,'문고',north-.081],
+      [20.03,55.65,5.1,5.38,6.21,'호수약국',PI/2+.047],[16.94,65.17,8.2,5.48,6.41,'커피',north],
+      [100.02,59.26,5,6.79,7.29,'갤러리',north+.39]
+    ].entries()){
+      const kind=i===0||i>4?'office':i===1?'trade':'brick';
+      shops.build({x,z,w,d,h,kind,variant:i,label,yaw});
+      // Office glazing already wraps all four sides.
+      if(kind!=='office'&&label!=='호수약국')
+        serviceDoor(x,0,z,d-.22,yaw,kind==='trade'?0x887865:0x596963);
+    }
     shops.finish();
     // Paving courses, transverse gutters and rows of café seats.
     for(const [x,z,w,yaw] of [[-30.12,57.97,18.21,-.179],[-12.86,61.64,23.4,-.04],
@@ -6645,13 +6717,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       sign(label,...at(0,.596,.159),.415,.156,'#ffebc5','',kit.base,a);
       for(let i=0;i<3;i++)block(0,.434-.067*i,.154,.31-.048*i,.022,.013,cream);
     }
+    // The north-facing shops keep their goods on the alley side of the
+    // building, clear of the door bay. The rear planting stays in the yard.
+    const north=-PI;
     for(const [x,z,a,label,col] of [
-      [38.21,58.64,-.19,'식빵',teal],[53.75,60.11,-.312,'사진',0x343749],
+      [37.65,58.64,-.19,'식빵',teal],[53.75,60.11,-.312,'사진',0x343749],
       [65.8,59.99,.167,'꽃다발',teal],[76.04,58.27,-.214,'라떼',iron],
-      [81.94,57.12,.296,'온면',red],[43.84,68.11,.231,'공예',teal],
-      [90.41,66.12,-.143,'LP',iron],[-27.98,57.55,.092,'시집',teal]
+      [81.94,57.12,.296,'온면',red],[41.26,62.27,north+.12,'공예',teal],
+      [93.19,58.86,north+.14,'LP',iron],[-30.69,57.4,.092,'시집',teal]
     ])board(x,z,a,label,col);
-    for(const [i,[x,z]] of [[39.06,58.33],[42.61,58.46],[44.04,58.94],[48.28,59.3],
+    for(const [i,[x,z]] of [[39.57,58.45],[42.61,58.46],[44.04,58.94],[48.28,59.3],
       [51.61,59.56],[57.46,59.83],[64,59.67],[70.66,59.14],[79.52,57.67],
       [86.55,55.92],[94.22,52.03],[40.61,67.99],[46.31,68.77],[76.71,68.31],
       [81.12,67.47],[83.43,66.35],[87.81,65.69],[95.03,65.51],[-31.39,56.94],
@@ -6662,7 +6737,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       blooms.block(0,.218-.12*j,j*.591,1.984,.436-.24*j,.582,oak);
       for(let i=-1;i<=1;i++)planter(...blooms.at(i*.636,.436-.24*j,j*.591),i+5+j,.29);
     }
-    const market=frame(49.05,0,68.53,-.036);
+    const market=frame(47.38,0,62.78,north-.036);
     for(let j=-1;j<=1;j++){
       const x=j*.723;
       market.block(x,.231,0,.684,.452,.623,oak);
@@ -6720,9 +6795,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     deck(54.7,56.27,-.042,2,'arbour');
     deck(61.46,56.42,.048,4,'parasol');
-    deck(78.73,64.48,.118,2,'arbour');
-    deck(48.4,65.61,-.036,2,'garden');
-    deck(92,62.43,.14,3,'garden');
+    deck(78.73,64.48,north+.118,2,'arbour');
+    deck(48.4,65.61,north-.036,2,'garden');
+    deck(92,62.43,north+.14,3,'garden');
     deck(-29.17,54.09,-.17,2,'garden');
     deck(13.7,55.95,.03,3,'parasol');
 
@@ -6749,7 +6824,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     lab.block(-3.197,2.823,2.662,.184,.092,.107,iron,metal);
     for(const [r,c,m] of [[.153,0xd6a762,metal],[.118,0x294353,paint],[.073,0x75a4b4,kit.glass]])
       beam(lab.at(-3.137,2.624,2.71),lab.at(-3.137,2.624,2.835-.41*r),r,c,m);
-    const disc=frame(89.93,0,65.51,.14);
+    const record=frame(92,0,62.43,north+.14);
+    const disc=frame(...record.at(-2.48,0,2.762),north+.14);
     disc.block(0,2.331,.34,.056,.621,.062,iron);
     disc.block(0,2.621,.093,.067,.076,.596,iron);
     for(const [r,c,z] of [[.458,iron,.34],[.188,red,.388],[.049,cream,.428]])
@@ -6889,7 +6965,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     for(const [i,[x,z,a,h=0]] of [
       [41.19,59.34,-2.78],[41.78,59.362,-1.811],[45.47,61.44,1.493,.079],[46.01,61.87,1.603,.079],
       [49.15,61.01,-1.266,.079],[53.27,60.68,2.886,.079],[55.68,62.07,.881,.079],[55.17,62.22,1.114,.079],
-      [60.679,61.43,-1.407,.079],[63.242,62.32,-1.644,.079],[65.52,61.085,2.09,.079],
+      [60.99,61.81,-1.407,.079],[63.242,62.32,-1.644,.079],[65.52,61.085,2.09,.079],
       [67.655,60.809,3.02,.079],[68.461,60.768,-2.533,.079],[74.23,59.52,2.619],
       [79.85,59.353,1.714,.079],[80.38,59.154,1.729,.079],[83.02,56.967,2.674],
       [43.95,69.53,-2.82],[44.39,69.75,-1.985],[49.55,69.25,-2.913],[54.427,68.243,1.87],
@@ -9614,14 +9690,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         light(...P(s*w*.281,1.364,d*.5+1.16),4.01,1.19);
       }
     }
-    hotel(99.07,-41.52,.008,7.64,10.73,17,'',1);
+    // Olympic-ro, the lakeside walk, then the open court by the gallery.
+    // Keep the original footprints and keep the SOFITEL podium facing south.
+    hotel(99.07,-41.52,.008-PI,7.64,10.73,17,'',1);
     hotel(99.63,-29.415,.012,6.91,9.45,20,'SOFITEL',0);
-    hotel(99.91,-3.435,-.081,6.17,8.04,9,'',1);
-    hotel(99.63,22.96,.095,6.28,5.739,7,'',2,'garden');
+    hotel(99.91,-3.435,-.081-PI/2,8.04,6.17,9,'',1);
+    hotel(99.63,22.96,.095-PI,6.28,5.739,7,'',2,'garden');
     hotel(90.586,31.108,.24,6.686,4.073,5,'',0,'ribbon');
     // Keep the south hotel's windows independent of the east district.
     seed=3662257829;
-    hotel(.42,54.45,-.049,5.76,4.56,7,'LAKE HOTEL',2);
+    hotel(.42,54.45,-.049-PI,5.76,4.56,7,'LAKE HOTEL',2);
     // A low retail base ties the hotel and office together. The south
     // front steps back above the arcade to leave two planted terraces.
     const bronze=0xaf8054,ivory=0xf2ebd1,wood=0x955738,green=0x1e5853,amber=0xffcf7a;
@@ -9693,20 +9771,28 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       visitor(99.51,-18.374,0x874231,.1,1.041,4.331);
       visitor(98.876,-18.639,green,-.12,.974,4.331);
     }
-    // Thin retail lots facing Bangi-dong. A cornice, shop shutters and
-    // fabric valances separate the shops from the small offices upstairs.
+    // West-facing shops on the promenade retain display windows on their
+    // south wall. The two southern shops open toward Seokchonhosu-ro.
     function shop(x,z,a,w,d,stories,title,brick,awning){
       const {P,block:b}=axes(x,z,a),Y=1.83+stories*1.289;
       b(0,.078,0,w+.223,.154,d+.2,rim);
       b(0,Y/2,0,w,Y,d,brick);
       const front=d/2;
-      for(const [yaw,u,v] of [[a,w,d],[a-PI/2,d,w]]){
+      for(const [yaw,u,v] of [[a,w,d],[a+(a< -1?PI/2:-PI/2),d,w]]){
         const {block:f}=axes(x,z,yaw);
         const n=ceil(u/1.213);
         for(let j=0;j<n;j++){
           const l=u*((j+.5)/n-.5);
-          f(l,.902,v*.5,u/n-.117,1.432,.115,j%3===0?0x8b6647:0xe3ac64,lamps);
-          f(l,.704,v*.5+.08,u/n-.076,.092,.109,black,metal);
+          if(yaw===a&&j===Math.floor(n/2)){
+            // A full-height glazed entry breaks the display sill.
+            f(l,.764,front+.054,u/n-.055,1.435,.11,black,metal);
+            f(l,.766,front+.118,u/n-.163,1.295,.031,0x527275,mirror);
+            f(l+u/n*.276,.684,front+.17,.03,.304,.058,bronze,metal);
+            f(l,.061,front+.221,u/n,.106,.434,limestone);
+          }else{
+            f(l,.902,v*.5,u/n-.117,1.432,.115,j%3===0?0x8b6647:0xe3ac64,lamps);
+            f(l,.704,v*.5+.08,u/n-.076,.092,.109,black,metal);
+          }
           for(let i=0;i<stories;i++){
             const y=2.47+i*1.289;
             f(l,y,v*.5,u/n-.169,.947,.092,black);
@@ -9728,6 +9814,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       b(w*.5,2.78,front+.334,.186,1.363,.708,awning);
       for(let j=0;j<3;j++)b(w*.5,2.35+j*.414,front+.699,.143,.117,.051,ivory,glow);
+      // High strip windows and a small louvred exhaust on the service side.
+      for(let j=0;j<stories;j++){
+        b(0,2.55+j*1.289,-front-.035,w*.58,.523,.09,black,metal);
+        b(0,2.55+j*1.289,-front-.086,w*.55,.398,.034,0x526474,mirror);
+        b(0,2.55+j*1.289,-front-.112,.054,.47,.038,ivory);
+      }
+      b(-w*.21,1.16,-front-.045,.716,.48,.119,black,metal);
+      for(let j=-1;j<=1;j++)b(-w*.21,1.16+.119*j,-front-.133,.65,.051,.097,rim,metal);
       b(0,Y+.064,0,w+.241,.159,d+.238,limestone);
       b(0,Y+.166,0,w-.056,.058,d-.023,0x556155);
       b(-.194*w,Y+.704,-d*.221,w*.443,1.068,d*.417,brick);
@@ -9740,16 +9834,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       planter(...P(0,Y+.172,d*.349),a,w*.829,d*.193);
       light(...P(0,1.081,front+1.057),3.614,.941);
     }
-    shop(101.442,4.712,-.148,4.024,3.288,2,'커피와 빵',0x94583f,green);
-    shop(94.209,23.321,-.183,3.096,4.102,1,'꽃집',0xd1b997,0xab5241);
+    shop(101.442,4.712,-.148-PI/2,3.288,4.024,2,'커피와 빵',0x94583f,green);
+    shop(94.209,23.321,-.183-PI/2,4.102,3.096,1,'꽃집',0xd1b997,0xab5241);
     shop(100.442,29.961,.173,5.293,4.298,2,'호수서점',0xa26348,0x344c6b);
     shop(84.006,33.119,.196,4.419,3.595,1,'브런치',0xdbb89a,0x993e38);
-    planter(98.097,.02,5.631,-.128,1.142,1.357,2.686);
+    planter(98.097,.02,6.584,-.128,1.142,1.357,2.686);
     planter(102.472,.02,10.637,1.56,3.331,1.616,3.232);
     planter(102.434,.02,16.267,1.56,3.278,1.337,2.783);
     planter(95.945,.02,30.262,.15,1.774,1.766,3.499);
     planter(98.12,.02,33.496,.14,2.41,1.115);
-    visitor(97.131,4.072,green);
+    visitor(97.131,3.61,green);
     visitor(96.515,4.21,0xcf8760,-.342,.91);
     visitor(92.962,26.454,0xe1a55f,-.33);
     visitor(89.916,34.922,green,1.111);

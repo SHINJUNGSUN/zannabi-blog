@@ -32,6 +32,7 @@ export function applySky(minutes?: number) {
 	const [h1, to] = stops[i + 1];
 	const t = (hour - h0) / (h1 - h0);
 
+	document.documentElement.dataset.sky = t < 0.5 ? from : to;
 	const s = document.documentElement.style;
 	for (const sky of ['dawn', 'day', 'sunset', 'night']) {
 		const opacity = sky === to && sky !== from ? t : sky === from ? 1 : 0;

@@ -354,6 +354,16 @@ button.time[aria-expanded='true'] {
 	}
 }
 
+:global([data-wide]) .wrap {
+	right: var(--edge);
+}
+
+@media (max-width: 900px) {
+	:global([data-wide]) .wrap {
+		right: calc(var(--edge) + 40px);
+	}
+}
+
 /* 둘러보기 화면은 자체 상단 줄을 쓰므로 사이트 헤더를 감춘다. */
 :global(html[data-tour]) .wrap {
 	opacity: 0;

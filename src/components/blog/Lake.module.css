@@ -1,0 +1,155 @@
+.lake {
+	--view-width: 100%;
+	--view-height: min(26.25vw, 57svh);
+	--anchor: 50%;
+	--glow: #d992753b;
+	--light: 0.72;
+	--ink: 0.91;
+	--mask: linear-gradient(90deg, #000 1%, #000e 7%, #0005 22%, #0002 32%, #0001 60%, #0006 77%, #000 95%);
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	overflow: hidden;
+	pointer-events: none;
+	user-select: none;
+}
+
+:global(html[data-sky='dawn']) .lake {
+	--glow: #ffb88c4f;
+	--light: 0.41;
+	--ink: 0.79;
+}
+
+:global(html[data-sky='day']) .lake {
+	--glow: #c0a1d848;
+	--light: 0.24;
+	--ink: 0.83;
+}
+
+:global(html[data-sky='sunset']) .lake {
+	--glow: #ff95676b;
+	--light: 0.68;
+	--ink: 0.87;
+}
+
+.glow,
+.shore,
+.shore::before,
+.shore::after,
+.paper {
+	position: absolute;
+	inset: 0;
+	display: block;
+}
+
+.shore {
+	top: auto;
+	height: var(--view-height);
+	mask-image: var(--mask);
+}
+
+.shore::before,
+.shore::after {
+	content: '';
+	background: var(--art) var(--anchor) bottom / var(--view-width) 100% no-repeat;
+	transition: opacity 1.3s ease;
+}
+
+.shore::before {
+	--art: url('/blog/seokchon.svg');
+	opacity: var(--ink);
+}
+
+.shore::after {
+	--art: url('/blog/lamplight.svg');
+	opacity: var(--light);
+	mask-image: linear-gradient(#000 77%, #0005);
+}
+
+.glow {
+	background: radial-gradient(ellipse 31% 32% at 94% 86%, var(--glow), transparent), radial-gradient(ellipse 25% 24% at 0 95%, var(--glow), transparent);
+	transform-origin: bottom;
+	opacity: 0.95;
+}
+
+.paper {
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='156' height='156'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23p)' d='M0 0H156V156H0z'/%3E%3C/svg%3E");
+	opacity: 0.056;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.glow {
+		animation: breathe 17s ease-in-out infinite alternate;
+	}
+
+	.shore::after {
+		animation: lights 9s ease-in-out infinite alternate;
+	}
+}
+
+@keyframes breathe {
+	to {
+		transform: scale(1.055, 1.17);
+		opacity: 0.66;
+	}
+}
+
+@keyframes lights {
+	from {
+		opacity: calc(var(--light) * 0.72);
+	}
+
+	to {
+		opacity: var(--light);
+	}
+}
+
+@media (min-width: 961px) and (max-width: 1340px) {
+	.lake {
+		--mask: linear-gradient(90deg, #000c 1%, #0004 13%, #0002 28%, #0001 62%, #0003 78%, #000a 94%, #000 100%);
+	}
+
+	.shore {
+		inset-inline: -3.4%;
+	}
+}
+
+@media (max-width: 960px) {
+	.lake {
+		--view-height: min(31vw, 42svh);
+		--mask: linear-gradient(90deg, #0008, #0002 16%, #0001 55%, #0006 88%, #000a);
+	}
+}
+
+@media (max-width: 700px) {
+	.lake {
+		--view-width: 215%;
+		--view-height: min(53vw, 36svh);
+		--anchor: 100%;
+		--mask: linear-gradient(90deg, #0003, #0002 42%, #0005 69%, #0009 90%, #000a);
+	}
+
+	.glow {
+		background: radial-gradient(ellipse 64% 27% at 95% 90%, var(--glow), transparent);
+	}
+
+	.lake[data-reading] .shore {
+		opacity: 0.62;
+	}
+}
+
+@media (min-width: 1600px) and (max-aspect-ratio: 21/10) {
+	.lake {
+		--mask: linear-gradient(90deg, #000 9%, #0003 27%, #0002 64%, #0006 77%, #000 90%);
+	}
+}
+
+.lake[data-empty] {
+	--mask: linear-gradient(90deg, #000, #000b 52%, #000);
+}
+
+@media (forced-colors: active), print {
+	.lake {
+		display: none;
+	}
+}
