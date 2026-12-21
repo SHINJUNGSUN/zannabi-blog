@@ -4,7 +4,7 @@ import PostRail from '@/components/PostRail';
 import { getPosts } from '@/lib/posts';
 
 export const metadata: Metadata = {
-	alternates: { canonical: '/' },
+	alternates: { canonical: '/', types: { 'application/rss+xml': '/rss.xml' } },
 };
 
 export default function Home() {

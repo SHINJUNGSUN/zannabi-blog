@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<'/blog/[slug]'>): P
 	return {
 		title: `${post.title} · Deep Thought`,
 		description: post.description,
-		alternates: { canonical: url },
+		alternates: { canonical: url, types: { 'application/rss+xml': '/rss.xml' } },
 		openGraph: {
 			type: 'article',
 			siteName: 'Deep Thought',

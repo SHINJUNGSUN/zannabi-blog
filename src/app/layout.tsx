@@ -20,6 +20,8 @@ export const metadata: Metadata = {
 	description: '백엔드 개발자 신중선의 개인 사이트',
 	openGraph: { type: 'website', siteName: 'Deep Thought', locale: 'ko_KR' },
 	twitter: { card: 'summary_large_image' },
+	alternates: { types: { 'application/rss+xml': '/rss.xml' } },
+	verification: { other: { 'naver-site-verification': 'be210a5940ac2c67d682e36441a60b385f3354a5' } },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
