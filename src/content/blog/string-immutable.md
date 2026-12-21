@@ -72,7 +72,7 @@ value.setAccessible(true);
 InaccessibleObjectException: Unable to make field private final byte[] java.lang.String.value accessible: module java.base does not "opens java.lang" to unnamed module
 ```
 
-JDK 17은 여기서 막는다. JDK 16부터 JDK 내부는 모듈로 강하게 감싸져 있어 `private` 필드를 리플렉션으로 열 수 없다. 실행 옵션 `--add-opens java.base/java.lang=ALL-UNNAMED`로 이 보호를 일부러 풀고 첫 글자를 바꿨다.
+JDK 17은 여기서 막는다. JDK 16부터는 JDK 내부를 모듈 단위로 막아 두어 `private` 필드를 리플렉션으로 열 수 없다. 실행 옵션 `--add-opens java.base/java.lang=ALL-UNNAMED`로 이 보호를 일부러 풀고 첫 글자를 바꿨다.
 
 ```java
 static String greet() { return "hello"; }
@@ -116,7 +116,7 @@ String이 `HashMap`의 키로 많이 쓰여도 문제가 없는 이유가 여기
 | 20,000 | 14~47ms | 0~1ms |
 | 100,000 | 370~494ms | 0~2ms |
 
-`+=`는 n이 5배일 때 시간이 약 8~26배 늘었다. 붙일 때마다 그때까지 쌓인 길이만큼 복사하니 전체 복사량이 n의 제곱에 가깝다. Java 9부터 `+`는 `invokedynamic`으로 컴파일되어 한 문장 안의 연결은 알아서 효율적으로 처리하지만, 반복문을 돌 때마다 새 String을 만드는 것은 그대로다. 반복문에서 문자열을 쌓을 때는 `StringBuilder`를 쓴다.
+`+=`는 n이 5배일 때 시간이 약 8~26배 늘었다. 붙일 때마다 그때까지 쌓인 길이만큼 복사하니 전체 복사량이 n의 제곱에 가깝다. Java 9부터 `+`는 `invokedynamic`으로 컴파일되어 한 문장 안의 여러 `+`는 결과 문자열 하나로 한 번에 만들지만, 반복문을 돌 때마다 새 String을 만드는 것은 그대로다. 반복문에서 문자열을 쌓을 때는 `StringBuilder`를 쓴다.
 
 ## 정리
 
