@@ -94,6 +94,20 @@
 	stroke-width: 1.6;
 }
 
+/* 방문자 수는 푸터 한가운데에 띄운다. 양옆 버튼의 자리는 그대로다. */
+.visitors {
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	color: #d9cfe4;
+	font:
+		500 12px var(--font-mono),
+		monospace;
+	letter-spacing: 0.08em;
+	white-space: nowrap;
+	text-shadow: 0 1px 3px #111024;
+}
+
 .open {
 	display: inline-flex;
 	align-items: center;
@@ -209,8 +223,19 @@
 	}
 
 	.foot {
+		flex-wrap: wrap;
 		min-height: 48px;
 		padding: 0 4px 0 16px;
+	}
+
+	.visitors {
+		position: static;
+		order: 1;
+		flex-basis: 100%;
+		margin-top: 6px;
+		transform: none;
+		text-align: center;
+		font-size: 11px;
 	}
 
 	.open {
@@ -276,12 +301,17 @@
 }
 
 .brand {
-	font: 700 26px/1.4 Arial, Helvetica, sans-serif;
+	font:
+		700 26px/1.4 Arial,
+		Helvetica,
+		sans-serif;
 }
 
 .place {
 	color: #c8bed5;
-	font: 500 11px var(--font-mono), monospace;
+	font:
+		500 11px var(--font-mono),
+		monospace;
 	letter-spacing: 0.14em;
 }
 

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Mark from './Mark';
+import Visitors from './blog/Visitors';
 import Tour from './Tour';
 import { clamp, tween, type SceneApi } from './tourPlaces';
 import { subscribeSky } from './skyState';
@@ -84,10 +85,12 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 
 	// 모형을 왼쪽(모바일은 위) 칸 가운데에 맞춘다. 캔버스는 화면 전체를 덮고 카메라 중심만 옮긴다.
 	useEffect(() => {
-		const view = viewRef.current, frame = frameRef.current;
+		const view = viewRef.current,
+			frame = frameRef.current;
 		if (!view || !frame) return;
 		const fit = () => {
-			const a = view.getBoundingClientRect(), b = frame.getBoundingClientRect();
+			const a = view.getBoundingClientRect(),
+				b = frame.getBoundingClientRect();
 			api()?.frame({ left: a.left - b.left, top: a.top - b.top, width: a.width, height: a.height });
 		};
 		const observer = new ResizeObserver(fit);
@@ -126,7 +129,8 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 		const drift = (e: PointerEvent) => {
 			if (!pointers.has(e.pointerId) || !start) return;
 			pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-			const p = measure(), [z, yaw, pitch] = start.pose;
+			const p = measure(),
+				[z, yaw, pitch] = start.pose;
 			const next = [z, yaw - ((p.mx - start.mx) / view.clientWidth) * 2.2, clamp(pitch + ((p.my - start.my) / view.clientHeight) * 1.3, -0.45, 0.9)];
 			if (p.dist && start.dist) next[0] = clamp((z * p.dist) / start.dist, 0.78, 3);
 			pose.current = next;
@@ -221,6 +225,7 @@ export default function Diorama({ children }: { children?: ReactNode }) {
 					</svg>
 					잠실, 석촌호수
 				</span>
+				<Visitors className={styles.visitors} />
 				<button ref={openRef} type="button" className={styles.open} onClick={openTour} disabled={!ready}>
 					<svg viewBox="0 0 24 24" aria-hidden="true">
 						<circle cx="12" cy="12" r="8.5" />
