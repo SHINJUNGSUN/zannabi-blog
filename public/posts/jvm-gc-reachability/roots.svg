@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+	<defs>
+		<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0 10 5 0 10z" fill="#ffda9e"/>
+		</marker>
+		<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0 10 5 0 10z" fill="#ff9e9e"/>
+		</marker>
+	</defs>
+	<rect width="600" height="400" rx="16" fill="#211b31"/>
+
+	<rect x="16" y="16" width="190" height="368" rx="14" fill="#d4b5ff0a" stroke="#d4b5ff"/>
+	<text x="34" y="44" fill="#d4b5ff" font-size="16" font-weight="700">GC 루트</text>
+	<g font-size="15">
+		<rect x="34" y="66" width="154" height="58" rx="8" fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6"/>
+		<text x="50" y="90" fill="#f1e6ff" font-weight="700">스택 프레임</text>
+		<text x="50" y="112" fill="#c5bcd1" font-size="14">지역 변수 local</text>
+		<rect x="34" y="146" width="154" height="58" rx="8" fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6"/>
+		<text x="50" y="170" fill="#f1e6ff" font-weight="700">static 필드</text>
+		<text x="50" y="192" fill="#c5bcd1" font-size="14">Reach.kept</text>
+	</g>
+	<text x="34" y="244" fill="#c5bcd1" font-size="13">GC는 여기서 출발해</text>
+	<text x="34" y="264" fill="#c5bcd1" font-size="13">참조를 따라간다</text>
+
+	<text x="250" y="44" fill="#e6e0ed" font-size="16" font-weight="700">힙</text>
+	<g font-size="15" text-anchor="middle">
+		<rect x="300" y="66" width="150" height="58" rx="8" fill="#fff8ec"/>
+		<text x="375" y="91" fill="#2a223d" font-weight="700">Object</text>
+		<text x="375" y="112" fill="#5b4d6e" font-size="13">닿음 · 남는다</text>
+		<rect x="300" y="146" width="150" height="58" rx="8" fill="#fff8ec"/>
+		<text x="375" y="171" fill="#2a223d" font-weight="700">Object</text>
+		<text x="375" y="192" fill="#5b4d6e" font-size="13">닿음 · 남는다</text>
+
+		<rect x="300" y="236" width="150" height="58" rx="8" fill="none" stroke="#ff9e9e" stroke-dasharray="5 4"/>
+		<text x="375" y="261" fill="#ffc4c4" font-weight="700">Object</text>
+		<text x="375" y="282" fill="#ff9e9e" font-size="13">아무도 안 가리킴</text>
+
+		<rect x="250" y="318" width="120" height="50" rx="8" fill="none" stroke="#ff9e9e" stroke-dasharray="5 4"/>
+		<text x="310" y="348" fill="#ffc4c4" font-weight="700">Node a</text>
+		<rect x="430" y="318" width="120" height="50" rx="8" fill="none" stroke="#ff9e9e" stroke-dasharray="5 4"/>
+		<text x="490" y="348" fill="#ffc4c4" font-weight="700">Node b</text>
+	</g>
+	<path d="M370 334H426" stroke="#ff9e9e" stroke-width="1.5" marker-end="url(#r)"/>
+	<path d="M430 352H374" stroke="#ff9e9e" stroke-width="1.5" marker-end="url(#r)"/>
+	<text x="400" y="312" fill="#ff9e9e" font-size="13" text-anchor="middle">서로만 가리킴</text>
+
+	<g stroke="#ffda9e" stroke-width="1.6" marker-end="url(#a)">
+		<path d="M188 95H296"/>
+		<path d="M188 175H296"/>
+	</g>
+
+	<g font-size="14">
+		<rect x="470" y="236" width="14" height="14" rx="3" fill="#fff8ec"/>
+		<text x="490" y="248" fill="#e6e0ed">남는다</text>
+		<rect x="470" y="262" width="14" height="14" rx="3" fill="none" stroke="#ff9e9e" stroke-dasharray="3 2"/>
+		<text x="490" y="274" fill="#ffc4c4">수거된다</text>
+	</g>
+	<text x="470" y="88" fill="#c5bcd1" font-size="13">루트에서</text>
+	<text x="470" y="106" fill="#c5bcd1" font-size="13">길이 있다</text>
+</svg>
