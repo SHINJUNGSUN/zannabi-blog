@@ -87,7 +87,7 @@ function PlacePicker({ places, index, onPick }: { places: Place[]; index: number
 		</li>
 	);
 
-	const current = label(places[index] ?? FEATURED[0]);
+	const current = places[index] ?? FEATURED[0];
 
 	return (
 		<div ref={rootRef} className={styles.picker} onKeyDown={keys}>
@@ -100,10 +100,13 @@ function PlacePicker({ places, index, onPick }: { places: Place[]; index: number
 				aria-expanded={open}
 				aria-controls={`${id}-list`}
 				aria-activedescendant={open ? `${id}-${hover}` : undefined}
-				aria-label={`장소 고르기, 지금 ${current}`}
+				aria-label={`장소 고르기, 지금 ${label(current)}`}
 			>
 				<span className={styles.pickerNo}>{pad(index + 1)}</span>
-				<span className={styles.pickerName}>{current}</span>
+				<span className={styles.pickerName}>
+					{current.area !== current.title && <span className={styles.pickerArea}>{current.area}</span>}
+					{current.title}
+				</span>
 				<svg viewBox="0 0 24 24" aria-hidden="true">
 					<path d="m7 10 5 5 5-5" />
 				</svg>

@@ -68,7 +68,8 @@
 	display: none !important;
 }
 
-.page svg {
+.page svg,
+.foot svg {
 	width: 20px;
 	height: 20px;
 	display: block;
@@ -1382,6 +1383,7 @@
 @media (max-width: 650px) {
 	.page {
 		padding: 88px 0 46px;
+		min-height: calc(100svh - 80px);
 	}
 
 	.wrap {
@@ -1771,12 +1773,13 @@
 	width: min(1140px, 100% - 8vw);
 	margin-inline: auto;
 	padding: 24px 0 32px;
-	border-top: 1px solid rgb(230 219 247 / 0.16);
-	color: #c5bcd1;
+	/* 글자 뒤의 물빛만 화면 양 끝까지 낮춘다. 구분선은 본문 폭에 맞춘다. */
+	border-image: linear-gradient(transparent, #111024b3 33% 67%, #11102480) fill 0 / 0 / 0 100vw;
+	box-shadow: inset 0 1px rgb(230 219 247 / 0.16);
+	color: #e6e0ed;
 	font-size: 0.85rem;
-	text-shadow:
-		0 1px 4px #17162f,
-		0 0 10px #17162f;
+	font-weight: 500;
+	text-shadow: 0 1px 3px #111024;
 }
 
 .foot small {
@@ -1789,7 +1792,8 @@
 	align-items: center;
 	gap: 7px;
 	min-height: 40px;
-	color: inherit;
+	color: #fff8ec;
+	white-space: nowrap;
 	text-decoration: none;
 }
 

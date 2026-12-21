@@ -1,5 +1,6 @@
 .rail {
 	grid-area: 1 / 2;
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
 	padding: clamp(17px, 2.2vw, 28px);
@@ -100,7 +101,8 @@ h2.tab {
 
 .entry {
 	display: grid;
-	grid-template-columns: 1fr auto;
+	grid-template-columns: minmax(0, 1fr) auto;
+	overflow-wrap: anywhere;
 	gap: 3px 10px;
 	padding: 14px 0;
 	border-bottom: 1px solid #ffe0c31c;
@@ -175,6 +177,7 @@ h2.tab {
 .empty span {
 	font-size: 0.86em;
 	line-height: 1.5;
+	text-wrap: balance;
 }
 
 .search {
@@ -227,6 +230,7 @@ h2.tab {
 
 @media (max-width: 660px) {
 	.rail {
+		align-self: stretch;
 		margin: 8px 16px 0;
 		padding: 0;
 		background: none;
@@ -234,6 +238,12 @@ h2.tab {
 		backdrop-filter: none;
 		-webkit-backdrop-filter: none;
 		font-size: 15px;
+	}
+
+	.rail > .empty {
+		margin-top: 12px;
+		padding-block: clamp(32px, 6svh, 64px);
+		border-top: 1px solid #ffe0c325;
 	}
 
 	.search {

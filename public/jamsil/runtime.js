@@ -6404,17 +6404,53 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     // row turns back toward it. Three corner premises open on the lake road.
     // Turn the whole lot, including the doorway, fascia, lights and canopy.
     const north=-PI;
-    // A narrow yard door fits between the rear pair of ground-floor windows.
-    // Keep it plain: no shop lighting, awning or duplicated storefront.
-    function serviceDoor(x,y,z,d,yaw,color){
+    // Doors on local -Z sit between the two ground-floor window sills.
+    // A shallow canopy distinguishes the three public entrances from yard doors.
+    function rearDoor(x,y,z,d,yaw,color,canopy=0,shop=''){
       const c=cos(yaw),s=sin(yaw);
-      function panel(u,t,r,w,h,depth,col){
+      function panel(u,t,r,w,h,depth,col,material=metal){
         const v=-d*.5-r;
-        box(x+c*u+s*v,y+t,z+c*v-s*u,w,h,depth,col,metal,0,yaw);
+        box(x+c*u+s*v,y+t,z+c*v-s*u,w,h,depth,col,material,0,yaw);
       }
       panel(0,.761,.038,.806,1.522,.083,iron);
       panel(0,.77,.091,.698,1.411,.034,color);
-      panel(0,1.198,.118,.522,.289,.026,0x394853);
+      if(canopy){
+        panel(0,.995,.118,.547,.781,.026,0x37505c);
+        panel(0,1.234,.139,.492,.236,.02,0xffd29c,glow);
+        panel(0,1.687,.286,canopy,.094,.646,color);
+        panel(0,1.656,.614,canopy,.106,.038,bronze);
+        panel(0,1.622,.328,.491,.036,.095,0xffdea6,glow);
+        // Low stone landing between the raised sill and the open sidewalk.
+        panel(0,-.053,.653,1.06,.143,.456,granite,paint);
+        // Keep the walkway clear. Fixtures stay against the wall on the plinth.
+        if(shop==='빵집'){
+          for(let i=-2;i<=2;i++){
+            panel(i*.318,1.743,.29,.144,.024,.651,0xf4dfb5,paint);
+            panel(i*.318,1.656,.64,.144,.104,.021,0xf4dfb5,paint);
+          }
+        }else if(shop==='책방'){
+          panel(-1.28,.916,.092,1.055,.926,.181,0x794728,paint);
+          panel(-1.28,.91,.195,.942,.803,.039,0x322e2b,paint);
+          for(let j=0;j<2;j++){
+            panel(-1.28,.536+j*.407,.242,1.02,.049,.137,0xb08957);
+            for(let i=0;i<4;i++){
+              const h=.233+.039*((i+j)%3);
+              panel(-1.61+i*.221,.554+j*.407+h*.5,.247,.17,h,.046,
+                [0xf6c684,0x7e9d9b,0xdd7b4b,0xffe5ad][(i+j)%4],paint);
+            }
+          }
+        }else if(shop==='꽃집'){
+          for(const side of [-1,1]){
+            const u=side*1.44;
+            panel(u,.433,.174,1.19,.194,.301,0x946244,paint);
+            for(let i=-2;i<=2;i++){
+              const a=u+i*.202,v=-d*.5-.197,xx=x+c*a+s*v,zz=z+c*v-s*a;
+              rock(xx,y+.552,zz,.149,.131,.153,i%2?0x4b6c35:0x728443);
+              kit.ball(xx,y+.667+.045*(i%2),zz,.086,.088,.074,i%2?0xffb97a:0xffe3ce);
+            }
+          }
+        }
+      }else panel(0,1.198,.118,.522,.289,.026,0x394853);
       panel(-.233,.722,.145,.039,.214,.061,bronze);
       panel(0,.082,.189,.895,.148,.46,granite);
     }
@@ -6434,8 +6470,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     for(const [x,z,w,d,floors,style,label,yaw] of homes){
       box(x,.047,z,w+.34,.159,d+.52,granite,paint,0,yaw);
       house({x,y:.126,z,w,d,floors,style,label,yaw,awning:awnings[label]});
-      if(label==='유리'||label==='다과'||label==='소품')
-        serviceDoor(x,.126,z,d,yaw,style===3?0x986444:0x597772);
+      // Keep the main fronts on the shared lane. Pick three clear approaches
+      // from the Seokchonhosu-ro sidewalk for secondary entrances.
+      if(label==='책방')rearDoor(x,.126,z,d,yaw,0x285143,1.24,label);
+      else if(label==='빵집')rearDoor(x,.126,z,d,yaw,0x8a3928,1.57,label);
+      else if(label==='꽃집')rearDoor(x,.126,z,d,yaw,0x4b6344,1.38,label);
+      else if(label==='유리'||label==='다과'||label==='소품')
+        rearDoor(x,.126,z,d,yaw,style===3?0x986444:0x597772);
     }
     // The pharmacy opens east onto Songpa-daero. Exchange its local extents
     // for the quarter turn so the walls stay on the original footprint.
@@ -6448,7 +6489,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       shops.build({x,z,w,d,h,kind,variant:i,label,yaw});
       // Office glazing already wraps all four sides.
       if(kind!=='office'&&label!=='호수약국')
-        serviceDoor(x,0,z,d-.22,yaw,kind==='trade'?0x887865:0x596963);
+        rearDoor(x,0,z,d-.22,yaw,kind==='trade'?0x887865:0x596963);
     }
     shops.finish();
     // Paving courses, transverse gutters and rows of café seats.
@@ -10864,6 +10905,114 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
     });
   }
+  // Looking south from Olympic-ro. North is -Z. Keep the existing park
+  // entrances and give the station-facing side its own pedestrian scale.
+  function olympicFronts(kit){
+    const {box,ball,cyl,rock,metal,paint,glass,glow,light,sign}=kit;
+    const frame=0x263540,stone=0xd3c3ac,bronze=0xaf8756,brass=0xe6bd84,
+      warm=0xffd198,teal=0x285558,ink=0x43332d;
+    const pi=Math.PI;
+    // Cantilevered canopies leave the entire kerb lane free. The doors sit
+    // in front of the plinth with flush thresholds, paired pulls and fanlights.
+    function doors(x,z,w,h,depth,edge,ground){
+      const part=(u,y,d,W,H,D,c,m=metal)=>box(x+u,ground+y,z-d,W,H,D,c,m);
+      const bay=w/6;
+      part(0,h/2,0,w+.18,h,.19,frame);
+      part(0,.026,.13,w+.5,.052,.49,stone,paint);
+      for(let i=0;i<6;i++){
+        const a=(i-2.5)*bay,outer=i===0||i===5;
+        part(a,h*.425,.104,bay-.055,h*.78,.04,outer?0xd89859:i%2?0x304658:0x486a79,outer?glow:paint);
+        part(a,h*.89,.107,bay-.047,h*.108,.038,i%2?warm:0xdd9e6c,glow);
+        part(a,h*.486,.142,bay-.04,h*.93,.024,0x91bccc,glass);
+        part(a,h*.48,.16,bay-.045,.038,.031,brass);
+        if(!outer)part(a+(i%2?1:-1)*(bay*.5-.092),h*.378,.192,.036,.427,.056,brass);
+      }
+      for(const s of [-1,1]){
+        part(s*(w/2+.128),h*.5,.016,.218,h,.396,stone,paint);
+        part(s*(w/2+.114),h*.5,.23,.082,h-.092,.049,warm,glow);
+      }
+      part(0,h+.053,depth*.43,w+1.04,.132,depth*1.13,edge);
+      part(0,h+.154,depth*.49,w+.854,.071,depth*.96,bronze);
+      part(0,h-.023,depth*.974,w+.91,.062,.081,warm,glow);
+      for(let i=-3;i<=3;i++)part(i*(w+.68)/6,h+.213,depth*.496,.052,.069,depth*.934,brass);
+      light(x,h*.74,z-depth*.7,3.25,.76);
+    }
+
+    // East of Songpa-daero. Extend the Avenuel stone ribs around its
+    // formerly solid north wall. Keep the gap between exit 2 and the planter.
+    for(let j=0;j<5;j++){
+      const y=1.033+1.291*j;
+      box(47.6,y,-46.856,20.29,1.065,.136,0x514941);
+      for(let i=0;i<16;i++){
+        const x=38.15+i*1.26;
+        if(j<2&&i>=3&&i<=5)continue;
+        const shop=j===0,lit=shop&&i%4!==0;
+        const panel=(i+j)%3?0xac895e:0xc6a67b;
+        box(x,shop ? .824 : y,-46.953,1.171,shop?1.382:1.036,.097,
+          shop?(lit?0xc18952:0x38505e):panel,lit?glow:metal);
+        if(shop)box(x,.83,-47.017,1.16,1.34,.036,0x567c96,glass);
+        else box(x,y,-47.029,.053,1.13,.139,brass,metal);
+      }
+    }
+    for(let i=0;i<=16;i++){
+      const x=37.52+1.26*i;
+      if(i!==4&&i!==5)box(x,3.53,-47.024,.082,6.84,.129,bronze,metal);
+    }
+    doors(43.23,-47.122,2.86,2.047,.748,ink,.09);
+    box(43.23,2.792,-47.174,4.792,.927,.206,ink,metal);
+    sign('AVENUEL',43.23,2.799,-47.294,3.88,.623,'#ffe3ad','',kit.base,pi);
+    // The mall envelope curves behind this recessed bronze-framed lobby.
+    doors(68.25,-47.652,5.84,2.046,1.002,frame,.09);
+    box(68.25,2.997,-47.579,7.115,1.324,.514,frame,metal);
+    sign('LOTTE WORLD MALL',68.25,3.025,-47.854,6.489,.72,'#fff3d6','',kit.base,pi);
+    for(const s of [-1,1])box(68.25+s*3.552,2.765,-47.548,.157,5.296,.462,brass,metal);
+
+    // West of the intersection. The department store's portico lines up
+    // with the existing north sign. No posts between the kerb and doors.
+    doors(8.57,-47.128,5.995,2.622,1.353,ink,.118);
+    for(const s of [-1,1]){
+      const x=8.57+s*3.477;
+      box(x,2.391,-47.107,.414,4.535,.471,stone);
+      box(x,2.393,-47.357,.118,4.253,.063,bronze,metal);
+    }
+    box(8.57,3.201,-47.104,6.584,.734,.262,0x6c2f32,metal);
+    sign('LOTTE',8.57,3.208,-47.252,2.563,.558,'#fff8e6','',kit.base,pi);
+    // Street shops below the glass hall. The theme park's main gates
+    // are downstairs, so there is no invented above-ground ticket gate.
+    for(let i=0;i<9;i++){
+      const x=-33.46+3.78*i;
+      if(i===2||i===6){
+        doors(x,-45.323,2.855,2.241,1.419,teal,.118);
+      }else{
+        box(x,1.385,-45.238,3.404,2.49,.091,frame,metal);
+        for(const s of [-1,1]){
+          const lit=(i+(s>0?1:0))%3===1;
+          box(x+s*.842,1.354,-45.302,1.596,2.277,.053,lit?0xc5976c:0x3c616b,lit?glow:paint);
+          box(x+s*.842,1.354,-45.344,1.58,2.255,.025,0x72adb8,glass);
+        }
+        box(x,2.724,-45.665,3.567,.117,1.225,teal,metal,.124);
+        box(x,2.63,-46.273,3.585,.156,.079,teal,metal);
+        box(x,2.545,-46.265,3.477,.042,.057,brass,metal);
+      }
+    }
+    // Break up the long frontage with low planted benches and people.
+    // Preserve the routes to the two subway canopies at x=16.4, 39.66.
+    for(const [x,z] of [[-32.6,-47.34],[-18.3,-47.55],[-3.3,-47.23],[2.4,-47.605],[78.62,-48.02]]){
+      box(x,.266,z,2.71,.306,.653,stone);
+      box(x,.437,z,2.79,.058,.673,0x996647);
+      for(const side of [-1,1])for(let j=-1;j<=1;j++)
+        rock(x+side*.929+j*.23,.522+.055*(j+1),z,.294,.237,.268,j?0x66783c:0x475e35,paint,0,j);
+    }
+    for(const [x,z,c] of [[-26.06,-47.036,0x944633],[-9.89,-46.98,0x396174],[7.64,-47.99,0x8c3b35],
+      [9.36,-48.37,0x345874],[43.68,-48.11,0x475572],[67.15,-48.468,0xb16b36],[69.32,-48.318,0x483d54]]){
+      for(const s of [-1,1])cyl(x+s*.066,.271,z+.034*s,.047,.343,frame);
+      box(x,.588,z,.252,.362,.19,c,paint,0,x);
+      for(const s of [-1,1])cyl(x+s*.144,.575,z,.048,.285,c);
+      ball(x,.847,z,.116,.137,.122,0xd3a17b);
+      ball(x,.911,z,.131,.088,.132,ink);
+    }
+  }
+
   window.buildSeoul=(scene,atlas,volumetric=true,studio=false,ms=Date.parse('2026-04-08'))=>{
     const T=THREE,city=new T.Group();
     city.name='송파나루공원 · 석촌호수';scene.add(city);
@@ -10896,6 +11045,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     assemble('레이크팰리스와 잠실의 호텔들',buildLakeBlocks);
     assemble('롯데월드 어드벤처',buildAdventure);
     assemble('잠실의 하늘 · 롯데월드타워',buildJamsilTower);
+    assemble('올림픽로 · 잠실역 앞 보행로',olympicFronts);
     assemble('월드파크 · 광장과 호숫길',(k,node)=>buildWorldPark(k,node,surface));
     assemble('잠실호수교 · 송파대로와 전망쉼터',(k,node)=>jamsilBridge.build(k,node,surface));
     assemble('서호의 작은 섬',(k,node)=>buildJamsilIsland(k,node,streets,surface));

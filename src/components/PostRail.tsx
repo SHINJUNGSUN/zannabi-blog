@@ -15,19 +15,45 @@ const TABS: { id: Tab; label: string }[] = [
 	{ id: 'popular', label: '인기글' },
 ];
 const EMPTY = {
-	latest: ['아직 쓴 글이 없어요', '첫 글을 준비하고 있어요. 곧 이곳에 올라와요.'],
+	latest: ['첫 글을 준비하고 있어요', '개발하며 배운 것과 일상의 이야기를 기록할게요.'],
 	popular: ['아직 인기글이 없어요', '글이 쌓이고 읽히면 많이 본 글을 모아 둘게요.'],
 	search: ['맞는 글이 없어요', '다른 단어로 찾아보세요.'],
 };
 
+function EmptyMessage({ kind }: { kind: keyof typeof EMPTY }) {
+	const [title, text] = EMPTY[kind];
+	return (
+		<div className={styles.empty}>
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				{kind === 'search' ? (
+					<path d="M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13ZM15.5 15.5 20 20M8 10.5h5" />
+				) : kind === 'latest' ? (
+					<path d="M7 3.5h7l4 4v13H7zM14 3.5v4h4M10 12h5M10 15.5h5" />
+				) : (
+					<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" />
+				)}
+			</svg>
+			<strong>{title}</strong>
+			<span>{text}</span>
+		</div>
+	);
+}
+
 export default function PostRail({ posts }: { posts: PostMeta[] }) {
 	const [query, setQuery] = useState('');
 	const [tab, setTab] = useState<Tab>('latest');
+	if (posts.length === 0) {
+		return (
+			<aside className={styles.rail} aria-label="블로그 글">
+				<EmptyMessage kind="latest" />
+			</aside>
+		);
+	}
+
 	const q = query.trim().toLowerCase();
 	// 조회수 집계를 붙이기 전까지 인기글은 비워 둔다.
 	const popular: PostMeta[] = [];
 	const found = q ? posts.filter((p) => `${p.title} ${p.description} ${p.subcategory} ${p.tags.join(' ')}`.toLowerCase().includes(q)) : tab === 'latest' ? posts : popular;
-	const [emptyTitle, emptyText] = EMPTY[q ? 'search' : tab];
 
 	return (
 		<aside className={styles.rail} aria-label="블로그 글">
@@ -69,18 +95,8 @@ export default function PostRail({ posts }: { posts: PostMeta[] }) {
 					</li>
 				))}
 				{found.length === 0 && (
-					<li className={styles.empty}>
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							{q ? (
-								<path d="M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13ZM15.5 15.5 20 20M8 10.5h5" />
-							) : tab === 'latest' ? (
-								<path d="M7 3.5h7l4 4v13H7zM14 3.5v4h4M10 12h5M10 15.5h5" />
-							) : (
-								<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" />
-							)}
-						</svg>
-						<strong>{emptyTitle}</strong>
-						<span>{emptyText}</span>
+					<li>
+						<EmptyMessage kind={q ? 'search' : tab} />
 					</li>
 				)}
 			</ul>
