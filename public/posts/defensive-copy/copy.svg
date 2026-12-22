@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 372" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+	<defs>
+		<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0 10 5 0 10z" fill="#ffda9e"/>
+		</marker>
+		<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0 10 5 0 10z" fill="#c5bcd1"/>
+		</marker>
+	</defs>
+	<rect width="600" height="372" rx="16" fill="#211b31"/>
+
+	<g fill="#e6e0ed" font-size="18" font-weight="700" text-anchor="middle">
+		<text x="110" y="42">리스트</text>
+		<text x="440" y="42">안에 든 객체</text>
+	</g>
+
+	<g fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6">
+		<rect x="28" y="64" width="164" height="52" rx="8"/>
+		<rect x="28" y="146" width="164" height="52" rx="8"/>
+		<rect x="28" y="246" width="164" height="52" rx="8"/>
+	</g>
+	<g fill="#f1e6ff" font-size="19" text-anchor="middle">
+		<text x="110" y="97">원본</text>
+		<text x="110" y="179">얕은 복사</text>
+		<text x="110" y="279">깊은 복사</text>
+	</g>
+
+	<g fill="#fff8ec">
+		<rect x="320" y="105" width="110" height="52" rx="8"/>
+		<rect x="450" y="105" width="110" height="52" rx="8"/>
+	</g>
+	<g fill="#2a223d" font-size="19" font-weight="700" text-anchor="middle">
+		<text x="375" y="138">책</text>
+		<text x="505" y="138">펜</text>
+	</g>
+	<g fill="#ffffff0d" stroke="#e5d9f7" stroke-opacity=".5">
+		<rect x="320" y="246" width="110" height="52" rx="8"/>
+		<rect x="450" y="246" width="110" height="52" rx="8"/>
+	</g>
+	<g fill="#e6e0ed" font-size="19" text-anchor="middle">
+		<text x="375" y="279">책</text>
+		<text x="505" y="279">펜</text>
+	</g>
+
+	<rect x="308" y="93" width="264" height="76" rx="14" fill="none" stroke="#ffda9e" stroke-dasharray="5 4"/>
+	<rect x="308" y="234" width="264" height="76" rx="14" fill="none" stroke="#c5bcd1" stroke-dasharray="5 4"/>
+
+	<g stroke="#ffda9e" stroke-width="1.5" fill="none" marker-end="url(#a)">
+		<path d="M192 90 304 120"/>
+		<path d="M192 172 304 142"/>
+	</g>
+	<path d="M192 272H304" stroke="#c5bcd1" stroke-width="1.5" fill="none" marker-end="url(#g)"/>
+
+	<text x="28" y="348" fill="#ffda9e" font-size="18">얕은 복사본은 원본과 같은 책, 같은 펜을 본다.</text>
+</svg>
