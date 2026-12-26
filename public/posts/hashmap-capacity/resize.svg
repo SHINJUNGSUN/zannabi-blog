@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 372" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+	<rect width="600" height="372" rx="16" fill="#211b31"/>
+
+	<g fill="#e6e0ed" font-size="19" font-weight="700">
+		<text x="28" y="44">new HashMap&lt;&gt;()</text>
+		<text x="28" y="146">new HashMap&lt;&gt;(1000)</text>
+		<text x="28" y="248">new HashMap&lt;&gt;(1334)</text>
+	</g>
+	<g fill="#ffda9e" font-size="18" text-anchor="end">
+		<text x="572" y="44">7번 늘림</text>
+		<text x="572" y="146">1번 늘림</text>
+		<text x="572" y="248">늘리지 않음</text>
+	</g>
+
+	<g fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6">
+		<rect x="28" y="58" width="418" height="46"/>
+		<rect x="28" y="160" width="418" height="46"/>
+	</g>
+	<g fill="#fff8ec">
+		<rect x="446" y="58" width="126" height="46"/>
+		<rect x="446" y="160" width="126" height="46"/>
+		<rect x="28" y="262" width="544" height="46"/>
+	</g>
+	<g stroke="#ffda9e" stroke-width="2.5">
+		<path d="M35 54V108M42 54V108M55 54V108M81 54V108M133 54V108M237 54V108M446 54V108M446 156V210"/>
+	</g>
+
+	<g fill="#f1e6ff" font-size="18" text-anchor="middle">
+		<text x="107" y="87">256</text>
+		<text x="185" y="87">512</text>
+		<text x="341" y="87">1024칸</text>
+		<text x="237" y="189">1024칸</text>
+	</g>
+	<g fill="#2a223d" font-size="18" font-weight="700" text-anchor="middle">
+		<text x="509" y="87">2048칸</text>
+		<text x="509" y="189">2048칸</text>
+		<text x="300" y="291">2048칸</text>
+	</g>
+
+	<g fill="#c5bcd1" font-size="18">
+		<text x="28" y="346">1개째</text>
+		<text x="446" y="346" text-anchor="middle">769개째</text>
+		<text x="572" y="346" text-anchor="end">1000</text>
+	</g>
+</svg>
