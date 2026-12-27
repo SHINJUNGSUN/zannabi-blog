@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+	<rect width="600" height="420" rx="16" fill="#211b31"/>
+
+	<g fill="#e6e0ed" font-size="20" font-weight="700">
+		<text x="28" y="44">톰캣만 둘 때</text>
+		<text x="28" y="186">nginx를 앞에 둘 때</text>
+	</g>
+
+	<rect x="28" y="62" width="536" height="56" rx="8" fill="#fff8ec"/>
+	<text x="296" y="97" fill="#2a223d" font-size="19" font-weight="700" text-anchor="middle">톰캣 스레드가 업로드를 받는다 5.4초</text>
+
+	<rect x="28" y="204" width="536" height="56" rx="8" fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6"/>
+	<text x="296" y="239" fill="#f1e6ff" font-size="19" text-anchor="middle">nginx가 업로드를 받아 둔다</text>
+
+	<path d="M564 260V286" stroke="#ffda9e" stroke-width="2"/>
+	<path d="M558 280 564 289 570 280z" fill="#ffda9e"/>
+	<rect x="561" y="292" width="6" height="56" rx="2" fill="#fff8ec"/>
+	<text x="548" y="327" fill="#ffda9e" font-size="19" font-weight="700" text-anchor="end">톰캣 스레드 0.04초</text>
+
+	<path d="M28 372H572" stroke="#c5bcd1" stroke-opacity=".5" stroke-width="1.5"/>
+	<g fill="#c5bcd1" font-size="18">
+		<text x="28" y="400">업로드 시작</text>
+		<text x="572" y="400" text-anchor="end">응답</text>
+	</g>
+</svg>
