@@ -116,7 +116,7 @@ Filter      끝    /hello
 
 Filter가 가장 먼저 시작해서 가장 늦게 끝난다. 둘의 자리가 다르기 때문이다. 요청은 톰캣 → Filter 체인 → `DispatcherServlet` 순서로 들어오고, Interceptor는 `DispatcherServlet` 안에서 컨트롤러를 부르기 직전과 직후에 실행된다. Filter 입장에서는 `chain.doFilter()` 한 줄 안에 Spring MVC 전체가 들어 있는 셈이다.
 
-![HTTP 요청이 서블릿 컨테이너 안의 Filter를 지나 DispatcherServlet으로 들어가고, 그 안에서 핸들러 결정, Interceptor preHandle, Controller, postHandle, afterCompletion 순으로 실행된 뒤 다시 Filter를 거쳐 응답으로 나가는 흐름도. 처리하지 않은 예외와 404는 /error 재요청으로 Filter를 건너뛰고 DispatcherServlet에 다시 들어간다.](/posts/filter-vs-interceptor/flow.svg)
+![HTTP 요청이 서블릿 컨테이너 안의 Filter를 지나 DispatcherServlet으로 들어가고, 그 안에서 핸들러 결정, Interceptor preHandle, Controller, postHandle, afterCompletion 순으로 실행된 뒤 다시 Filter를 거쳐 응답으로 나가는 흐름도. 처리하지 않은 예외와 404는 /error 재요청으로 Filter를 건너뛰고 DispatcherServlet에 다시 들어간다.](/posts/filter-vs-interceptor/flow.webp)
 
 `preHandle` 로그에 찍힌 `HelloController#hello`도 볼 만하다. Interceptor는 어떤 컨트롤러 메서드가 요청을 처리할지 정해진 뒤에 불리므로 그 메서드(`HandlerMethod`)를 받는다. 메서드에 붙은 어노테이션을 읽어 권한을 검사하는 일은 그래서 Interceptor에서 한다. Filter가 받는 것은 `ServletRequest`와 `ServletResponse`뿐이라 어느 메서드로 갈지 모른다.
 

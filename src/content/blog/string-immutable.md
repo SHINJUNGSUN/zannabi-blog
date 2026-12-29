@@ -57,7 +57,7 @@ intern: a == d.intern(): true
 
 소스에 적은 리터럴은 JVM의 문자열 상수 풀에 한 번만 만들어지고, 같은 리터럴을 쓰는 곳은 모두 그 객체를 가리킨다. `"a" + "b"`는 [자바 실행 글](/blog/java-program-execution)에서 본 상수처럼 javac가 `"ab"`로 합쳐 두므로 역시 풀의 객체다. `new String`이나 실행 중에 이어 붙인 결과는 힙에 새로 생긴다. `intern()`을 부르면 풀에서 같은 내용의 객체를 찾아 돌려준다.
 
-![문자열 상수 풀 그림. 변수 a, b와 컴파일 시점에 합쳐진 e는 상수 풀의 "ab" 객체 하나를 함께 가리킨다. new String으로 만든 c와 실행 중에 이어 붙인 d는 힙에 따로 생긴 "ab" 객체를 가리키고, d.intern()은 풀의 객체를 돌려준다.](/posts/string-immutable/pool.svg)
+![문자열 상수 풀 그림. 변수 a, b와 컴파일 시점에 합쳐진 e는 상수 풀의 "ab" 객체 하나를 함께 가리킨다. new String으로 만든 c와 실행 중에 이어 붙인 d는 힙에 따로 생긴 "ab" 객체를 가리키고, d.intern()은 풀의 객체를 돌려준다.](/posts/string-immutable/pool.webp)
 
 ## 나눠 쓰는 객체가 바뀌면
 

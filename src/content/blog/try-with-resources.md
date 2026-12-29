@@ -95,7 +95,7 @@ java.lang.IllegalStateException: 쿼리 실패: 테이블 없음
 
 try-with-resources는 본래 예외를 그대로 던지고, 닫다가 난 예외는 `Suppressed:`로 붙여 둔다. 두 가지 모두 로그에 남는다.
 
-![try-finally와 try-with-resources에서 예외가 전달되는 흐름 비교. try-finally는 본문의 쿼리 실패 예외가 close의 닫기 실패 예외로 바뀌어 밖으로 나간다. try-with-resources는 쿼리 실패 예외가 그대로 나가고 닫기 실패 예외는 Suppressed로 붙는다.](/posts/try-with-resources/flow.svg)
+![try-finally와 try-with-resources에서 예외가 전달되는 흐름 비교. try-finally는 본문의 쿼리 실패 예외가 close의 닫기 실패 예외로 바뀌어 밖으로 나간다. try-with-resources는 쿼리 실패 예외가 그대로 나가고 닫기 실패 예외는 Suppressed로 붙는다.](/posts/try-with-resources/flow.webp)
 
 ## javac가 대신 써 주는 코드
 

@@ -47,7 +47,7 @@ Spring Boot가 기본으로 거는 필터 세 개를 지나 `HttpServlet.service
 
 스택에서 컨트롤러 바로 위를 보면 `DispatcherServlet` 다음에 `RequestMappingHandlerAdapter`라는 어댑터가 있다. 컨트롤러는 이 어댑터가 부르고, 그 안에서 `InvocableHandlerMethod`가 리플렉션으로 메서드를 실행한다.
 
-![HTTP 요청이 DispatcherServlet.doDispatch 안에서 핸들러 찾기, 어댑터 고르기, Interceptor preHandle, HandlerAdapter.handle(인자 해석, Controller, 반환값 처리), postHandle, 뷰 렌더링, afterCompletion 순서로 처리된 뒤 응답으로 나가는 흐름도. @ResponseBody면 반환값 처리 단계에서 메시지 컨버터가 JSON을 바로 쓰고 뷰 렌더링은 건너뛴다.](/posts/spring-mvc-flow/flow.svg)
+![HTTP 요청이 DispatcherServlet.doDispatch 안에서 핸들러 찾기, 어댑터 고르기, Interceptor preHandle, HandlerAdapter.handle(인자 해석, Controller, 반환값 처리), postHandle, 뷰 렌더링, afterCompletion 순서로 처리된 뒤 응답으로 나가는 흐름도. @ResponseBody면 반환값 처리 단계에서 메시지 컨버터가 JSON을 바로 쓰고 뷰 렌더링은 건너뛴다.](/posts/spring-mvc-flow/flow.webp)
 
 ## 전략 목록: DispatcherServlet은 직접 일하지 않는다
 

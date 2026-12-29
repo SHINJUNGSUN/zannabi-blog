@@ -19,7 +19,7 @@ publishAt: '2026-12-24'
 
 ## 어느 쪽인지는 클래스 계층으로 정해진다
 
-![자바 예외 계층. 맨 위 Throwable 아래에 Error와 Exception이 있고, Exception 아래에 RuntimeException이 있다. Error와 RuntimeException 및 그 하위 클래스가 Unchecked, 나머지 Exception 하위 클래스가 Checked다.](/posts/checked-unchecked-exception/hierarchy.svg)
+![자바 예외 계층. 맨 위 Throwable 아래에 Error와 Exception이 있고, Exception 아래에 RuntimeException이 있다. Error와 RuntimeException 및 그 하위 클래스가 Unchecked, 나머지 Exception 하위 클래스가 Checked다.](/posts/checked-unchecked-exception/hierarchy.webp)
 
 `Throwable`을 상속한 클래스 가운데 `RuntimeException`과 `Error` 쪽이 Unchecked, 나머지 `Exception` 하위 클래스가 Checked다. `IOException`, `SQLException`이 Checked이고 `NullPointerException`, `IllegalArgumentException`이 Unchecked다. 예외 클래스를 만들 때 무엇을 상속하느냐로 정해진다.
 

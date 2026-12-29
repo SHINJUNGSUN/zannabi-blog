@@ -94,7 +94,7 @@ swap 밖: a = Point(1), b = Point(2)
 
 메서드 안에서는 바뀌었는데 밖은 그대로다. `swap`은 복사해 받은 변수 두 개를 맞바꿨다.
 
-![swap이 끝나기 직전의 그림. main의 변수 a와 b는 힙의 Point(1)과 Point(2)를 그대로 가리킨다. swap의 변수 a와 b는 서로 엇갈려 a가 Point(2)를, b가 Point(1)을 가리킨다.](/posts/call-by-value/swap.svg)
+![swap이 끝나기 직전의 그림. main의 변수 a와 b는 힙의 Point(1)과 Point(2)를 그대로 가리킨다. swap의 변수 a와 b는 서로 엇갈려 a가 Point(2)를, b가 Point(1)을 가리킨다.](/posts/call-by-value/swap.webp)
 
 C#은 기본이 값 전달이고, `ref`를 붙이면 참조 전달이 된다. 같은 코드를 두 가지로 돌렸다.
 

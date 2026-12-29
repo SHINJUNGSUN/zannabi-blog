@@ -30,7 +30,7 @@ draft: false
 
 HotSpot JVM은 힙을 새 객체가 생기는 Young 영역과 오래 산 객체가 사는 Old 영역으로 나눈다. Young은 다시 Eden과 Survivor 두 칸으로 나뉜다.
 
-![JVM 힙의 세대 구조. Young 영역의 Eden에서 새 객체가 생기고 대부분 그 자리에서 죽는다. 살아남은 객체는 두 Survivor 칸을 번갈아 오가며 나이가 늘고, 나이가 15에 닿으면 Old 영역으로 옮겨진다.](/posts/gc-algorithms/heap.svg)
+![JVM 힙의 세대 구조. Young 영역의 Eden에서 새 객체가 생기고 대부분 그 자리에서 죽는다. 살아남은 객체는 두 Survivor 칸을 번갈아 오가며 나이가 늘고, 나이가 15에 닿으면 Old 영역으로 옮겨진다.](/posts/gc-algorithms/heap.webp)
 
 정말 대부분이 금방 죽는지 확인했다. 100바이트 배열을 1,000만 개 만들면서 대부분은 바로 버리고, 100개 중 하나는 최근 8,000개만 들고 있다가 버리고, 1,000개 중 하나는 끝까지 들고 있는 프로그램이다. 수집기 중 가장 단순한 Serial GC로 돌리고, `-Xlog:gc+age=trace`로 Survivor에 남은 객체의 나이별 크기를 찍었다.
 

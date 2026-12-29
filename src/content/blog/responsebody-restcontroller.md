@@ -44,7 +44,7 @@ class UserController {
 
 `@Controller`의 메서드는 원래 화면을 고르는 역할이다. `@ResponseBody`가 없으면 스프링은 반환한 객체를 화면에 넘길 값(모델)으로 담는다. 화면 이름은 정해 주지 않았으니 요청 주소에서 만든다. `b/user`라는 화면을 찾았는데 없어서 404가 났다. 반환값을 누가 처리하는지는 [Spring MVC 실행 흐름 글](/blog/spring-mvc-flow)에서 로그로 따라갔다.
 
-![return user 한 줄이 두 갈래로 나뉘는 흐름. @ResponseBody가 없으면 객체를 화면에 넘길 값으로 담고, 주소로 화면을 찾다가 화면이 없어 404가 난다. @ResponseBody가 있으면 JSON으로 바꿔 응답 본문에 쓰고 200을 돌려준다. 컨트롤러 메서드는 양쪽 모두 끝까지 실행된다.](/posts/responsebody-restcontroller/branch.svg)
+![return user 한 줄이 두 갈래로 나뉘는 흐름. @ResponseBody가 없으면 객체를 화면에 넘길 값으로 담고, 주소로 화면을 찾다가 화면이 없어 404가 난다. @ResponseBody가 있으면 JSON으로 바꿔 응답 본문에 쓰고 200을 돌려준다. 컨트롤러 메서드는 양쪽 모두 끝까지 실행된다.](/posts/responsebody-restcontroller/branch.webp)
 
 주소가 `/user`처럼 한 단계일 때는 404 대신 500이 났다. 주소에서 만든 화면 이름이 `user`라서 자기 자신에게 다시 돌아오기 때문이다.
 

@@ -47,7 +47,7 @@ equals만: list.contains(b) = true
 
 차이는 찾는 방법에 있다. `ArrayList.contains`는 원소를 처음부터 끝까지 `equals`로 비교한다. `HashSet`(안은 `HashMap`)은 먼저 `hashCode`로 들어갈 칸(버킷)을 정하고, 그 칸 안에서만 `equals`를 부른다. `hashCode`를 재정의하지 않으면 `Object`의 기본 구현이 객체마다 다른 값을 돌려준다. 위 결과에서도 951007336과 2001049719로 달랐다. 칸이 다르니 `equals`까지 가 보지도 못했다.
 
-![HashMap이 키를 찾는 순서. 키의 hashCode로 버킷 번호를 정하고, 그 버킷 안의 노드들과 해시값을 먼저 비교한 뒤 같을 때만 equals를 부른다. hashCode가 다르면 다른 버킷으로 가서 equals가 불리지 않는다.](/posts/equals-hashcode/lookup.svg)
+![HashMap이 키를 찾는 순서. 키의 hashCode로 버킷 번호를 정하고, 그 버킷 안의 노드들과 해시값을 먼저 비교한 뒤 같을 때만 equals를 부른다. hashCode가 다르면 다른 버킷으로 가서 equals가 불리지 않는다.](/posts/equals-hashcode/lookup.webp)
 
 `hashCode`까지 재정의하면 결과가 바로잡힌다.
 
