@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+	<defs>
+		<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#c5bcd1"/></marker>
+	</defs>
+	<rect width="600" height="500" rx="16" fill="#211b31"/>
+	<rect x="170" y="28" width="260" height="54" rx="8" fill="#fff8ec"/>
+	<text x="300" y="62" fill="#2a223d" font-size="20" font-weight="700" text-anchor="middle">return user;</text>
+	<g fill="none" stroke="#c5bcd1" stroke-width="2" marker-end="url(#a)">
+		<path d="M258 82 232 160"/>
+		<path d="M342 82 368 160"/>
+		<path d="M154 224V268"/>
+		<path d="M446 224V268"/>
+		<path d="M154 332V376"/>
+		<path d="M446 332V376"/>
+	</g>
+	<g font-size="18" font-weight="700" text-anchor="middle">
+		<text x="112" y="126" fill="#ff9e9e">@ResponseBody 없음</text>
+		<text x="488" y="126" fill="#ffda9e">@ResponseBody 있음</text>
+	</g>
+	<g fill="#d4b5ff1f" stroke="#d4b5ff" stroke-opacity=".6">
+		<rect x="28" y="166" width="252" height="58" rx="8"/>
+		<rect x="320" y="166" width="252" height="58" rx="8"/>
+		<rect x="28" y="274" width="252" height="58" rx="8"/>
+		<rect x="320" y="274" width="252" height="58" rx="8"/>
+	</g>
+	<g fill="#f1e6ff" font-size="19" text-anchor="middle">
+		<text x="154" y="202">화면에 넘길 값으로 담기</text>
+		<text x="446" y="202">JSON으로 바꾸기</text>
+		<text x="154" y="310">주소로 화면 찾기</text>
+		<text x="446" y="310">응답 본문에 쓰기</text>
+	</g>
+	<rect x="28" y="382" width="252" height="58" rx="8" fill="#ff9e9e14" stroke="#ff9e9e"/>
+	<rect x="320" y="382" width="252" height="58" rx="8" fill="#ffda9e14" stroke="#ffda9e"/>
+	<g font-size="20" font-weight="700" text-anchor="middle">
+		<text x="154" y="418" fill="#ff9e9e">화면이 없어 404</text>
+		<text x="446" y="418" fill="#ffda9e">200, JSON</text>
+	</g>
+	<text x="300" y="476" fill="#c5bcd1" font-size="18" text-anchor="middle">컨트롤러 메서드는 양쪽 모두 끝까지 실행된다</text>
+</svg>
