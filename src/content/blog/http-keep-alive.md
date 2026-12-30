@@ -115,3 +115,13 @@ server.tomcat.keep-alive-timeout=75s
 1. HTTP/1.1은 연결을 유지하는 것이 기본이다. 응답 본문을 끝까지 읽어야 다음 요청에 다시 쓸 수 있다.
 2. 톰캣은 오래 쉰 연결, 요청 100개를 처리한 연결, 400이나 500 같은 오류를 응답한 연결을 끊는다.
 3. 쉬는 연결의 보관 시간은 요청을 보내는 쪽을 받는 쪽보다 짧게 잡는다.
+
+## 참고한 문서
+
+- HTTP/1.1은 연결 유지가 기본이라는 규칙: [RFC 7230 6.3](https://www.rfc-editor.org/rfc/rfc7230.html#section-6.3)
+- 60초, 20초, 요청 100개라는 기본값: [톰캣 HTTP 커넥터](https://tomcat.apache.org/tomcat-9.0-doc/config/http.html)
+- 연결을 끊는 상태 코드 목록: [`Http11Processor` 소스](https://github.com/apache/tomcat/blob/9.0.54/java/org/apache/coyote/http11/Http11Processor.java)
+- 쉬는 연결을 1,200초 보관하는 코드: [`ConnectionPool` 소스](https://github.com/openjdk/jdk/blob/jdk-17-ga/src/java.net.http/share/classes/jdk/internal/net/http/ConnectionPool.java)
+- GET만 다시 보내는 코드: [`MultiExchange` 소스](https://github.com/openjdk/jdk/blob/jdk-17-ga/src/java.net.http/share/classes/jdk/internal/net/http/MultiExchange.java)
+- 로드 밸런서의 60초: [AWS ALB 문서](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/application-load-balancers.html)
+- `keep-alive-timeout` 설정이 생긴 버전: [Spring Boot 2.5 릴리스 노트](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.5-Release-Notes)

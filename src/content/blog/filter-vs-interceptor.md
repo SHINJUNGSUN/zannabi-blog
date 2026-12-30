@@ -192,3 +192,10 @@ Interceptor afterCompletion  /error ex=null status=404
 1. Filter는 Spring MVC 전체를 바깥에서 감싼다. 요청·응답 객체를 감싸서 바꾸거나 인코딩, CORS, 보안 처리처럼 어느 컨트롤러로 가든 똑같이 적용할 일에 맞다.
 2. Interceptor는 어떤 핸들러로 갈지 정해진 뒤에 실행된다. 메서드의 어노테이션을 보고 판단하는 인증·권한 검사나, 컨트롤러 단위 로깅에 맞다.
 3. Interceptor는 `/error`와 정적 리소스 요청에도 불린다. 경로 범위와 `handler` 타입을 확인하지 않으면 엉뚱한 응답이 나간다.
+
+## 참고한 문서
+
+- Interceptor의 세 지점과 `@ResponseBody`에서의 제약: [Spring MVC 문서](https://docs.spring.io/spring-framework/docs/5.3.12/reference/html/web.html#mvc-handlermapping-interceptor)
+- 처리한 예외가 `afterCompletion`에 오지 않는 이유: [`HandlerInterceptor` 문서](https://docs.spring.io/spring-framework/docs/5.3.12/javadoc-api/org/springframework/web/servlet/HandlerInterceptor.html)
+- `/error`로 오류를 처리하는 방식: [Spring Boot 문서](https://docs.spring.io/spring-boot/docs/2.5.6/reference/htmlsingle/#features.developing-web-applications.spring-mvc.error-handling)
+- Filter가 기본으로 첫 요청에만 걸리는 코드: [`AbstractFilterRegistrationBean`](https://github.com/spring-projects/spring-boot/blob/v2.5.6/spring-boot-project/spring-boot/src/main/java/org/springframework/boot/web/servlet/AbstractFilterRegistrationBean.java)

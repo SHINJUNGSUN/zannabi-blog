@@ -175,3 +175,11 @@ Boot 2.7은 H2를 1.4.200에서 2.1.212로 올린다. H2 2에서는 `user`가 �
 5. 기동 로그의 경고와 오류
 
 2.3에서 2.7로 한 번에 올리면 네 버전의 변화가 섞인다. 2.4, 2.5, 2.6을 하나씩 거치면 어느 버전에서 달라졌는지 알기 쉽다. 버전마다 [릴리스 노트](https://github.com/spring-projects/spring-boot/wiki)가 있다.
+
+## 참고한 문서
+
+- 문서 순서, `profiles.include`, 프로필 그룹: [설정 파일 이전 안내](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-Config-Data-Migration-Guide)
+- Vintage 엔진 제거: [2.4 릴리스 노트](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.4-Release-Notes)
+- 두 개로 나오는 빌드 파일, `data.sql` 실행 시점, 오류 응답의 `message`: [2.5 릴리스 노트](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.5-Release-Notes)
+- 순환 참조, 경로 비교 방식, Springfox와 Actuator: [2.6 릴리스 노트](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.6-Release-Notes)
+- H2 2.1로 올라간 변화: [2.7 릴리스 노트](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.7-Release-Notes)

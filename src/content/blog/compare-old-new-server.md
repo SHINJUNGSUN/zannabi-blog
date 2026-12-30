@@ -101,3 +101,8 @@ Spring Boot 2.5부터 오류 메시지를 노출하지 않을 때 이 항목을 
 2. 데이터를 저장하는 서버는 응답과 함께 SQL과 저장된 행까지 비교한다.
 3. 단계마다 바로 앞과 비교하되, 마지막에는 처음 코드와 다시 비교한다.
 4. 결과가 같게 나오면 정말 새 서버가 대답했는지 확인한다.
+
+## 참고한 문서
+
+- 실행한 SQL을 남기는 방법: [MySQL 일반 쿼리 로그](https://dev.mysql.com/doc/refman/8.0/en/query-log.html)
+- 오류 응답에서 빈 `message`가 빠진 변화: [Spring Boot 2.5 릴리스 노트](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.5-Release-Notes)

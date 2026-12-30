@@ -189,3 +189,11 @@ soft가 비워진 시점: 26MB를 더 잡았을 때
 2. 그래서 서로만 가리키는 객체 묶음도 루트에서 닿지 않으면 수거된다. 순환 참조는 누수가 아니다.
 3. 반대로 루트에서 닿는 객체는 다시 쓰지 않더라도 남는다. 자바의 메모리 누수는 대부분 static 컬렉션처럼 오래 사는 객체가 붙잡고 있는 경우다.
 4. `WeakReference`는 GC가 남길 이유로 치지 않고, `SoftReference`는 메모리가 모자랄 때 비운다. 둘 다 언제 비울지는 GC가 정한다.
+
+## 참고한 문서
+
+- 닿지 않는 객체를 쓰레기로 보는 기준: [GC 튜닝 가이드](https://docs.oracle.com/en/java/javase/17/gctuning/garbage-collector-implementation.html)
+- 더 쓰지 않는 지역 변수의 취급: [자바 언어 명세 12.6.1](https://docs.oracle.com/javase/specs/jls/se17/html/jls-12.html#jls-12.6.1)
+- 강한 참조와 약한 참조의 구분: [`java.lang.ref` 문서](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ref/package-summary.html)
+- `OutOfMemoryError` 전에 비운다는 약속: [`SoftReference` 문서](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ref/SoftReference.html)
+- 키가 쓰이지 않으면 사라지는 항목: [`WeakHashMap` 문서](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/WeakHashMap.html)

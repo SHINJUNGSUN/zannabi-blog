@@ -136,3 +136,8 @@ SwapRef: a=2, b=1
 1. 자바는 기본형이든 객체든 변수의 값을 복사해 넘긴다. 객체 변수의 값은 참조이므로 복사되는 것도 참조다.
 2. 메서드가 새 값을 만들었다면 매개변수에 넣지 말고 반환한다. 부른 쪽이 그 값을 받아 자기 변수에 넣어야 바뀐다.
 3. 받은 객체의 내용을 바꾸면 부른 쪽도 영향을 받는다. 원본을 지켜야 하면 복사본을 만들어 바꾼다.
+
+## 참고한 문서
+
+- 인자의 값으로 매개변수를 만든다는 규칙: [자바 언어 명세 8.4.1](https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.4.1)
+- 비교에 쓴 C#의 참조 전달: [C# `ref` 키워드](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/ref)

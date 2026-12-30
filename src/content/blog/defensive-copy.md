@@ -146,3 +146,10 @@ List<Item> items() { return items; }
 1. `new ArrayList<>(list)`, `clone()`, `List.copyOf`는 모두 얕은 복사다. 안에 든 객체가 바뀔 수 있으면 그 객체도 복사해야 한다.
 2. 객체가 지켜야 할 규칙이 있으면 받을 때와 내줄 때 모두 복사하고, 받을 때는 복사한 뒤에 검사한다.
 3. 안에 든 객체를 불변으로 만들면 받을 때 `List.copyOf` 한 번으로 끝난다.
+
+## 참고한 문서
+
+- 원본을 감싸기만 하는 `unmodifiableList`: [`Collections` 문서](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collections.html#unmodifiableList%28java.util.List%29)
+- `List.copyOf`가 만드는 바꿀 수 없는 리스트: [`List` 문서](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html)
+- `ArrayList.clone()`이 얕은 복사라는 설명: [`ArrayList` 문서](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/ArrayList.html)
+- 받을 때와 내줄 때 복사하고, 복사한 뒤 검사하라는 권고: [자바 보안 코딩 지침 6-2](https://www.oracle.com/java/technologies/javase/seccodeguide.html#6-2)

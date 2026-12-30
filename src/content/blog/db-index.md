@@ -190,3 +190,12 @@ ALTER INDEX idx_status INVISIBLE;
 2. 옵티마이저도 틀린다. 인덱스를 만든 뒤에는 `EXPLAIN`과 함께 실제 시간을 만들기 전과 비교한다.
 3. 복합 인덱스는 자주 쓰는 조건을 앞에 두고, 필요한 컬럼까지 담을지 함께 정한다.
 4. 8.0에서 빨라지는 쿼리도 있지만, 95%를 찾을 때 느려지는 것은 두 버전이 같았다.
+
+## 참고한 문서
+
+- 앞 컬럼부터 쓰는 규칙과, 행이 많으면 차례로 읽는 편이 빠르다는 설명: [MySQL의 인덱스 사용](https://dev.mysql.com/doc/refman/8.0/en/mysql-indexes.html)
+- 보조 인덱스에 기본 키가 함께 들어간다는 설명: [InnoDB 인덱스](https://dev.mysql.com/doc/refman/8.0/en/innodb-index-types.html)
+- 어댑티브 해시 인덱스: [MySQL 문서](https://dev.mysql.com/doc/refman/8.0/en/innodb-adaptive-hash.html)
+- `Using index`의 뜻: [`EXPLAIN` 출력](https://dev.mysql.com/doc/refman/8.0/en/explain-output.html)
+- 문자열 컬럼을 숫자와 비교할 때: [타입 변환](https://dev.mysql.com/doc/refman/8.0/en/type-conversion.html)
+- 8.0에서 달라진 기능: [스킵 스캔](https://dev.mysql.com/doc/refman/8.0/en/range-optimization.html#range-access-skip-scan), [함수 인덱스](https://dev.mysql.com/doc/refman/8.0/en/create-index.html#create-index-functional-key-parts), [내림차순 인덱스](https://dev.mysql.com/doc/refman/8.0/en/descending-indexes.html), [숨긴 인덱스](https://dev.mysql.com/doc/refman/8.0/en/invisible-indexes.html)

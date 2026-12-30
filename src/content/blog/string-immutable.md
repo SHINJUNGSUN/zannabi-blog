@@ -131,3 +131,11 @@ String이 `HashMap`의 키로 많이 쓰여도 문제가 없는 이유가 여기
 1. String이 불변이라 같은 내용을 한 객체로 나눠 쓸 수 있다. 상수 풀은 이 전제 위에서 동작한다.
 2. 보안과 스레드 안전은 한 번 확인한 값이 바뀌지 않는다는 데서 나온다. JDK 17은 리플렉션으로 내부를 여는 길도 기본으로 막는다.
 3. 불변의 비용은 바꿀 때마다 새 객체가 생기는 것이다. 반복해서 이어 붙일 때는 `StringBuilder`를 쓴다.
+
+## 참고한 문서
+
+- 만든 뒤에는 바뀌지 않는다는 약속: [`String` 문서](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html)
+- 같은 리터럴이 같은 객체인 이유: [자바 언어 명세 3.10.5](https://docs.oracle.com/javase/specs/jls/se17/html/jls-3.html#jls-3.10.5)
+- 해시값을 저장하고 복사하는 코드: [`String` 소스](https://github.com/openjdk/jdk/blob/jdk-17-ga/src/java.base/share/classes/java/lang/String.java)
+- JDK 내부를 기본으로 막은 변화: [JEP 396](https://openjdk.org/jeps/396)
+- `+`를 `invokedynamic`으로 컴파일하는 변화: [JEP 280](https://openjdk.org/jeps/280)

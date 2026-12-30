@@ -112,3 +112,11 @@ B는 이름을 보낸 적이 없는데 A의 값을 봤다. `ThreadLocal`에 사�
 1. 톰캣은 요청마다 스레드를 하나씩 빌려주고 돌려받는다. `ThreadLocal`에 넣은 값은 요청이 끝날 때 지운다.
 2. 스레드가 모자라면 요청은 거절되기 전에 먼저 줄을 선다.
 3. 스레드를 늘리면 기다리는 시간이 긴 작업이 빨라진다. DB 커넥션이나 CPU가 모자란 상황은 그대로다.
+
+## 참고한 문서
+
+- 스레드와 연결 수의 기본값: [톰캣 HTTP 커넥터](https://tomcat.apache.org/tomcat-9.0-doc/config/http.html)
+- 자바의 풀이 스레드를 늘리는 규칙: [`ThreadPoolExecutor` 문서](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html)
+- 톰캣이 줄보다 스레드를 먼저 늘리는 코드: [`TaskQueue` 소스](https://github.com/apache/tomcat/blob/9.0.54/java/org/apache/tomcat/util/threads/TaskQueue.java)
+- BIO 커넥터가 없어진 버전: [톰캣 8.5 이전 안내](https://tomcat.apache.org/migration-85.html)
+- 커넥션 풀의 기본 크기: [HikariCP 4.0.3](https://github.com/brettwooldridge/HikariCP/blob/HikariCP-4.0.3/README.md)

@@ -15,7 +15,7 @@ publishAt: '2026-12-21'
 
 > 자바 프로그램은 어떻게 실행될까?
 
-"컴파일해서 JVM이 실행한다"까지는 바로 나오는데, JVM 안에서 무슨 일이 어떤 순서로 일어나는지는 설명이 흐려진다. 그래서 외운 답 대신 직접 돌려 본 결과로 답을 적는다. 실행 환경은 지난달 나온 LTS 버전인 JDK 17이다.
+"컴파일해서 JVM이 실행한다"까지는 바로 나오는데, JVM 안에서 무슨 일이 어떤 순서로 일어나는지는 설명이 흐려진다. 그래서 외운 답 대신 직접 돌려 본 결과로 답을 적는다. 실행 환경은 JDK 17이다.
 
 ![Hello.java가 javac로 컴파일되어 바이트코드 Hello.class가 되고, java Hello로 실행하면 JVM의 클래스 로더가 클래스를 처음 쓰일 때 로딩, 링킹, 초기화한 뒤, 실행 엔진의 인터프리터가 바이트코드를 해석해 실행하다가 자주 도는 코드만 JIT 컴파일러가 기계어로 바꾸는 흐름도](/posts/java-program-execution/flow.webp)
 
@@ -193,3 +193,11 @@ public class Hot {
 2. `java` 명령이 JVM을 띄우고, 클래스 로더가 main 클래스를 읽는다. 다른 클래스는 처음 쓰이는 순간에 읽는다.
 3. 클래스는 로딩, 링킹, 초기화를 거쳐 쓸 수 있는 상태가 된다. 초기화는 static 필드 접근(컴파일 시점 상수는 제외)이나 static 메서드 호출처럼 실제로 필요할 때 일어난다.
 4. 실행 엔진은 인터프리터로 시작하고, 자주 도는 코드는 JIT가 단계별로 기계어로 바꿔 빠르게 만든다.
+
+## 참고한 문서
+
+- 로딩, 링킹, 초기화의 순서: [JVM 명세 5.3](https://docs.oracle.com/javase/specs/jvms/se17/html/jvms-5.html#jvms-5.3), [JVM 명세 5.4](https://docs.oracle.com/javase/specs/jvms/se17/html/jvms-5.html#jvms-5.4), [JVM 명세 5.5](https://docs.oracle.com/javase/specs/jvms/se17/html/jvms-5.html#jvms-5.5)
+- 클래스를 초기화하는 시점: [자바 언어 명세 12.4.1](https://docs.oracle.com/javase/specs/jls/se17/html/jls-12.html#jls-12.4.1)
+- 상수를 고친 뒤 쓰는 쪽도 다시 컴파일해야 하는 이유: [자바 언어 명세 13.4.9](https://docs.oracle.com/javase/specs/jls/se17/html/jls-13.html#jls-13.4.9)
+- `+`를 `invokedynamic`으로 컴파일하는 변화: [JEP 280](https://openjdk.org/jeps/280)
+- 공유 아카이브(CDS)와 단계별 컴파일: [Class Data Sharing](https://docs.oracle.com/en/java/javase/17/vm/class-data-sharing.html), [HotSpot 성능 기능](https://docs.oracle.com/en/java/javase/17/vm/java-hotspot-virtual-machine-performance-enhancements.html)

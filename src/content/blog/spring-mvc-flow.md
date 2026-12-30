@@ -190,3 +190,10 @@ DEBUG RequestMappingHandlerMapping : Mapped to org.springframework.boot.autoconf
 1. `DispatcherServlet`은 순서만 정하고 실제 일은 목록에 든 전략 객체들이 한다. `doDispatch` 한 메서드를 따라가면 전체 흐름이 보인다.
 2. `@ResponseBody` 응답은 반환값 처리 단계에서 이미 나간다. `postHandle`에서 응답을 바꾸려는 코드는 JSON API에서는 효과가 없다.
 3. 뷰 이름을 돌려주면 `postHandle` 다음에 화면을 그린다. 원하는 뷰가 안 골라지면 리졸버 순서와 뷰의 Content-Type을 확인한다.
+
+## 참고한 문서
+
+- 요청 처리 순서: [Spring MVC 문서](https://docs.spring.io/spring-framework/docs/5.3.12/reference/html/web.html#mvc-servlet-sequence), [`DispatcherServlet` 소스](https://github.com/spring-projects/spring-framework/blob/v5.3.12/spring-webmvc/src/main/java/org/springframework/web/servlet/DispatcherServlet.java)
+- `HandlerMapping`, `HandlerAdapter`의 역할: [Special Bean Types](https://docs.spring.io/spring-framework/docs/5.3.12/reference/html/web.html#mvc-servlet-special-bean-types)
+- 컨트롤러가 받을 수 있는 인자와 반환값: [Method Arguments](https://docs.spring.io/spring-framework/docs/5.3.12/reference/html/web.html#mvc-ann-arguments), [Return Values](https://docs.spring.io/spring-framework/docs/5.3.12/reference/html/web.html#mvc-ann-return-types)
+- Content-Type으로 뷰를 고르는 방식: [`ContentNegotiatingViewResolver` 문서](https://docs.spring.io/spring-framework/docs/5.3.12/javadoc-api/org/springframework/web/servlet/view/ContentNegotiatingViewResolver.html)

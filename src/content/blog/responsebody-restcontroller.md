@@ -156,3 +156,11 @@ ErrorBody handle() {
 1. `@ResponseBody`는 반환값을 화면이 아니라 응답 본문으로 보낸다. `@RestController`는 클래스 전체에 이 표시를 붙인 `@Controller`다.
 2. `@ResponseBody`가 없어서 난 404는 메서드가 실행된 뒤에 난다.
 3. 오류 응답도 JSON으로 보내려면 `@RestControllerAdvice`를 쓴다.
+
+## 참고한 문서
+
+- 클래스에 붙인 `@ResponseBody`와 `@RestController`: [Spring MVC 문서](https://docs.spring.io/spring-framework/docs/5.3.12/reference/html/web.html#mvc-ann-responsebody)
+- 반환 타입마다 처리하는 방법: [Return Values](https://docs.spring.io/spring-framework/docs/5.3.12/reference/html/web.html#mvc-ann-return-types)
+- 주소에서 화면 이름을 만드는 규칙: [`DefaultRequestToViewNameTranslator` 문서](https://docs.spring.io/spring-framework/docs/5.3.12/javadoc-api/org/springframework/web/servlet/view/DefaultRequestToViewNameTranslator.html)
+- 문자열을 그대로 쓰는 변환기: [`StringHttpMessageConverter` 문서](https://docs.spring.io/spring-framework/docs/5.3.12/javadoc-api/org/springframework/http/converter/StringHttpMessageConverter.html)
+- Jackson이 `private` 필드를 읽지 않는 기본값: [`VisibilityChecker` 소스](https://github.com/FasterXML/jackson-databind/blob/jackson-databind-2.12.5/src/main/java/com/fasterxml/jackson/databind/introspect/VisibilityChecker.java)

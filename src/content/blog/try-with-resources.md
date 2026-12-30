@@ -151,3 +151,9 @@ finally
 1. `AutoCloseable`을 구현한 자원은 try-with-resources로 연다. 닫는 코드를 빠뜨릴 일이 없고, 예외가 나도 자원이 닫힌다.
 2. `try-finally`로 직접 닫으면 `close`의 예외가 본래 예외를 덮는다. 로그에서 진짜 원인을 잃는다.
 3. 이 모든 것은 javac가 풀어 써 준 코드라서, 바이트코드에서 `close` 호출과 `addSuppressed`를 직접 확인할 수 있다.
+
+## 참고한 문서
+
+- 닫는 순서와 `addSuppressed`로 풀어 쓴 코드: [자바 언어 명세 14.20.3](https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.20.3)
+- `finally`의 예외가 앞의 예외를 덮는 규칙: [자바 언어 명세 14.20.2](https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.20.2)
+- 닫을 때 버퍼를 비운다는 설명: [`BufferedWriter` 문서](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/BufferedWriter.html)

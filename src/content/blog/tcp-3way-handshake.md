@@ -114,3 +114,11 @@ connection.setReadTimeout(5_000);
 1. 세 번 주고받아야 양쪽 모두 자기 시작 번호가 상대에게 닿았다는 것을 안다.
 2. 연결은 커널이 맺는다. 서버 프로그램이 `accept()`를 부르지 않아도 대기 줄에 자리가 있으면 연결된다.
 3. 거절은 바로 알 수 있지만, 대답이 없으면 오래 기다린다. 연결 시간 초과와 읽기 시간 초과를 모두 정해 둔다.
+
+## 참고한 문서
+
+- 세 번 주고받는 이유와 늦게 도착한 SYN: [RFC 793 3.4](https://www.rfc-editor.org/rfc/rfc793.html#section-3.4)
+- `backlog`가 완성된 연결의 줄 길이라는 설명: [`listen(2)`](https://man7.org/linux/man-pages/man2/listen.2.html)
+- SYN 재시도 횟수와 줄이 넘쳤을 때의 동작: [`tcp(7)`](https://man7.org/linux/man-pages/man7/tcp.7.html)
+- 재시도 간격이 1초에서 두 배씩 느는 규칙: [RFC 6298](https://www.rfc-editor.org/rfc/rfc6298.html#section-5)
+- 시간 초과 0이 무한 대기라는 설명: [`URLConnection` 문서](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/URLConnection.html)

@@ -109,3 +109,11 @@ nginx가 요청과 응답을 받아 두면서 생기는 일도 있다.
 1. 웹 서버는 파일을 그대로 보내고, WAS는 코드를 실행한다. 톰캣은 둘 다 할 수 있다.
 2. 앞에 nginx를 두면 느린 사용자를 대신 기다려 준다. 업로드 하나에 묶이는 톰캣 스레드의 시간이 5.4초에서 0.04초로 줄었다.
 3. 톰캣이 여러 대라면 한 대가 꺼져도 다른 쪽으로 요청을 넘긴다.
+
+## 참고한 문서
+
+- 톰캣이 정적 파일을 보내는 방법: [`DefaultServlet` 문서](https://tomcat.apache.org/tomcat-9.0-doc/default-servlet.html)
+- 스레드 기본값과 `sendfile`: [톰캣 HTTP 커넥터](https://tomcat.apache.org/tomcat-9.0-doc/config/http.html)
+- 요청과 응답을 받아 두는 설정: [`proxy_request_buffering`](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_request_buffering), [`proxy_buffering`](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_buffering)
+- 다른 서버로 다시 보내는 조건과 `POST` 예외: [`proxy_next_upstream`](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream)
+- 본문 크기 1MB 제한과 413: [`client_max_body_size`](https://nginx.org/en/docs/http/ngx_http_core_module.html#client_max_body_size)

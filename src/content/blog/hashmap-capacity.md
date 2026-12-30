@@ -128,3 +128,9 @@ Map<String, Member> members = new HashMap<>((int) Math.ceil(expected / 0.75));
 1. 해시 충돌은 `hashCode`가 모두 달라도 생긴다. `HashMap`은 비트를 섞고, 칸을 늘리고, 한 칸에 몰리면 트리로 바꿔 충돌의 비용을 줄인다.
 2. `HashMap`의 초기 용량은 칸 수다. 많이 넣을 것을 알면 개수를 0.75로 나눠 적는다. `ArrayList`에는 개수를 그대로 적는다.
 3. 필요한 것보다 훨씬 크게 잡으면 순회할 때 빈 칸을 지나가는 시간이 든다.
+
+## 참고한 문서
+
+- 용량과 부하율, 순회 시간이 칸 수에 비례한다는 설명: [`HashMap` 문서](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/HashMap.html)
+- 비트를 섞는 방법과 트리로 바꾸는 기준: [`HashMap` 소스](https://github.com/openjdk/jdk/blob/jdk-17-ga/src/java.base/share/classes/java/util/HashMap.java)
+- 충돌이 많은 칸을 트리로 바꾼 이유: [JEP 180](https://openjdk.org/jeps/180)

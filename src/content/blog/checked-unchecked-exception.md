@@ -126,3 +126,11 @@ Caused by: java.io.IOException: orders.csv 읽기 실패
 1. Checked와 Unchecked는 `RuntimeException`·`Error`를 상속하느냐로 갈리고, 차이는 javac가 처리를 강제하느냐뿐이다.
 2. 『이펙티브 자바』는 호출하는 쪽이 복구할 수 있는 상황에 Checked, 프로그래밍 오류에 Unchecked를 쓰라고 권한다. 어느 쪽이든 감쌀 때는 원인을 넘긴다.
 3. 예외의 비용은 스택 기록이고, 호출 스택이 깊을수록 커진다. 자주 일어나는 분기는 예외 대신 반환값으로 처리하는 편이 낫다.
+
+## 참고한 문서
+
+- Checked와 Unchecked의 정의: [자바 언어 명세 11.1.1](https://docs.oracle.com/javase/specs/jls/se17/html/jls-11.html#jls-11.1.1)
+- 컴파일할 때 처리 여부를 검사한다는 규칙: [자바 언어 명세 11.2](https://docs.oracle.com/javase/specs/jls/se17/html/jls-11.html#jls-11.2)
+- JVM은 `throws` 선언을 강제하지 않는다는 설명: [JVM 명세 4.7.5](https://docs.oracle.com/javase/specs/jvms/se17/html/jvms-4.html#jvms-4.7.5)
+- 스택 기록을 끄는 생성자: [`Throwable` 문서](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Throwable.html)
+- 선언 없이 던지는 다른 예: [Lombok `@SneakyThrows`](https://projectlombok.org/features/SneakyThrows), [코틀린의 예외](https://kotlinlang.org/docs/exceptions.html)

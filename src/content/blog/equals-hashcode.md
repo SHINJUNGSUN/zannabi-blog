@@ -131,3 +131,11 @@ size = 1, 안에 든 것 = [(10,2)]
 1. 해시 컬렉션은 `hashCode`로 칸을 고른 뒤 그 칸에서만 `equals`를 부른다. 그래서 `equals`로 같은 객체는 `hashCode`도 같아야 한다.
 2. 해시 컬렉션의 키로 쓰는 필드는 넣은 뒤 바꾸지 않는다. 불변으로 만드는 것이 가장 확실하다.
 3. 값을 담는 클래스라면 `record`가 두 메서드를 맞게 만들어 준다.
+
+## 참고한 문서
+
+- `equals`가 같으면 `hashCode`도 같아야 한다는 규칙: [`Object.hashCode` 문서](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#hashCode%28%29)
+- 집합에 넣은 객체를 바꿀 때의 주의: [`Set` 문서](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Set.html)
+- 충돌이 많은 칸을 트리로 바꾸는 변화: [JEP 180](https://openjdk.org/jeps/180)
+- 트리로 바꾸는 기준 8개와 64칸: [`HashMap` 소스](https://github.com/openjdk/jdk/blob/jdk-17-ga/src/java.base/share/classes/java/util/HashMap.java)
+- `record`가 만들어 주는 메서드: [JEP 395](https://openjdk.org/jeps/395)

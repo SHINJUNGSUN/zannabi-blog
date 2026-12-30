@@ -105,3 +105,11 @@ ZGC가 동시에 치우는 속도보다 프로그램이 할당하는 속도가 �
 1. 대부분의 객체는 Young GC 한 번을 넘기지 못한다. 이 실험에서는 21MB 중 1MB만 살아남았다. 그래서 Young은 복사 방식으로 자주, 짧게 치운다.
 2. 수집기 선택은 처리량과 멈춤 시간 사이의 선택이다. 같은 1GB 힙에서 Parallel은 가장 빨리 끝났고, ZGC는 가장 짧게 멈췄다.
 3. ZGC의 할당 대기처럼 GC 로그에 다른 이름으로 찍히는 대기까지 봐야 프로그램이 실제로 얼마나 기다렸는지 알 수 있다. 멈춤 시간에는 이 대기가 잡히지 않는다.
+
+## 참고한 문서
+
+- 객체 대부분이 일찍 죽는다는 가정과 세대 구분: [GC 튜닝 가이드](https://docs.oracle.com/en/java/javase/17/gctuning/garbage-collector-implementation.html)
+- Serial, Parallel, G1, ZGC의 차이: [Available Collectors](https://docs.oracle.com/en/java/javase/17/gctuning/available-collectors.html)
+- G1의 구역과 Mixed 수집: [G1 문서](https://docs.oracle.com/en/java/javase/17/gctuning/garbage-first-g1-garbage-collector1.html)
+- ZGC에 여유 메모리가 필요한 이유: [ZGC 문서](https://docs.oracle.com/en/java/javase/17/gctuning/z-garbage-collector1.html)
+- G1이 기본이 된 버전: [JEP 248](https://openjdk.org/jeps/248)
