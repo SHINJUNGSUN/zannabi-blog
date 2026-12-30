@@ -10,6 +10,7 @@ alt: '크림색 바탕 아래로 갈색 물결과 반투명한 유리 조각이 
 coverLabel: 'java'
 coverTitle: 'GC 루트'
 draft: false
+publishAt: '2026-12-21'
 ---
 
 > JVM은 어떤 객체를 지울까?

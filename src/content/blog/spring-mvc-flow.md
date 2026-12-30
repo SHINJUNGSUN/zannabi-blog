@@ -10,6 +10,7 @@ alt: '연둣빛 반투명한 잎사귀 모양 판들이 겹쳐 휘어 오르는 
 coverLabel: 'spring'
 coverTitle: 'DispatcherServlet'
 draft: false
+publishAt: '2026-12-21'
 ---
 
 > Spring MVC는 요청을 어떻게 처리할까?

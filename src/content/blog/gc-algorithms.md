@@ -10,6 +10,7 @@ alt: '크림색 바탕 아래로 갈색 물결과 반투명한 유리 조각이 
 coverLabel: 'java'
 coverTitle: 'GC 알고리즘'
 draft: false
+publishAt: '2026-12-21'
 ---
 
 > GC는 쓰레기를 어떤 방식으로 치울까?

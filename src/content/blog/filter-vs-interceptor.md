@@ -10,6 +10,7 @@ alt: '연둣빛 반투명한 잎사귀 모양 판들이 겹쳐 휘어 오르는 
 coverLabel: 'spring'
 coverTitle: 'Filter · Interceptor'
 draft: false
+publishAt: '2026-12-21'
 ---
 
 > Filter와 Interceptor는 무엇이 다를까?

@@ -10,6 +10,7 @@ alt: '크림색 바탕 아래로 갈색 물결과 반투명한 유리 조각이 
 coverLabel: 'java'
 coverTitle: 'javac → JIT'
 draft: false
+publishAt: '2026-12-21'
 ---
 
 > 자바 프로그램은 어떻게 실행될까?

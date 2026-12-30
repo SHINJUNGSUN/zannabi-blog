@@ -41,3 +41,13 @@ html[data-tour] {
 		--edge: 16px;
 	}
 }
+
+/* 화면에는 보이지 않고 검색 엔진과 화면 낭독기만 읽는 글자 */
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
