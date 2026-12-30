@@ -15,7 +15,32 @@ publishAt: '2027-01-06'
 
 > Java 8로 만든 프로그램을 17에서 그대로 실행하면 똑같이 동작할까?
 
-작은 예제를 Java 8u332로 컴파일하고, 같은 클래스 파일을 8과 17에서 실행했다. 다시 컴파일하지 않았으니, 결과가 다르다면 실행 환경 때문이다.
+무엇이 바뀌었는지는 문서에 적혀 있다. 그 변화가 실행 결과에 어떻게 나타나는지 작은 예제로 확인했다.
+
+## 문서에서 고르고 예제로 확인했다
+
+Oracle의 [JDK 17 마이그레이션 가이드](https://docs.oracle.com/en/java/javase/17/migrate/index.html)와 OpenJDK의 변경 제안서(JEP)에서 8과 17 사이의 변화를 확인하고, 서버 코드에서 만나기 쉬운 것만 골랐다.
+
+| 문서에 적힌 변화 | 돌려 본 예제 |
+| --- | --- |
+| 나라별 표기 ([JEP 252](https://openjdk.org/jeps/252)) | 날짜와 금액을 출력하고 다시 읽기 |
+| Java EE 모듈 제거 ([JEP 320](https://openjdk.org/jeps/320)) | `@PostConstruct`, `DatatypeConverter` 쓰기 |
+| GC와 로그 옵션 정리 ([JEP 363](https://openjdk.org/jeps/363), [JEP 271](https://openjdk.org/jeps/271)) | 옛 옵션 6개로 시작하기 |
+| JDK 내부 차단 ([JEP 396](https://openjdk.org/jeps/396), [JEP 403](https://openjdk.org/jeps/403)) | `String`의 내부 필드 열기 |
+| 기본 GC 변경 ([JEP 248](https://openjdk.org/jeps/248)) | 선택된 GC 출력하기 |
+| 문자열 저장 방식 ([JEP 254](https://openjdk.org/jeps/254)) | 문자열 100만 개의 메모리 재기 |
+| 자세한 NPE 메시지 ([JEP 358](https://openjdk.org/jeps/358)) | `null`인 객체의 필드 읽기 |
+| `--release` 옵션 ([JEP 247](https://openjdk.org/jeps/247)) | 17로 컴파일해 8에서 실행하기 |
+
+마지막 예제를 빼면 모두 Java 8u332로 한 번만 컴파일하고, 같은 클래스 파일을 두 버전에서 실행했다.
+
+```bash
+$JDK8/bin/javac Dates.java
+$JDK8/bin/java Dates
+$JDK17/bin/java Dates
+```
+
+다시 컴파일하지 않았으니, 결과가 다르다면 실행 환경 때문이다.
 
 ## 날짜 끝에 점이 하나 붙었다
 
@@ -76,7 +101,7 @@ public class Cache {
 
 17에서는 `init()`이 불리지 않았다. 예외도 경고도 없었다.
 
-`javax.annotation` 패키지는 Java 11에서 JDK에서 빠졌다. JVM은 클래스를 찾을 수 없는 애너테이션을 만나면 오류를 내지 않고 없는 것으로 친다. 그래서 스프링도 이 메서드에 `@PostConstruct`가 붙었는지 알 수 없다.
+`javax.annotation` 패키지는 Java 11에서 JDK에서 빠졌다. JDK에서 애너테이션을 읽는 [`AnnotationParser`](https://github.com/openjdk/jdk17u/blob/master/src/java.base/share/classes/sun/reflect/annotation/AnnotationParser.java)는 애너테이션의 클래스를 찾지 못하면 오류를 내지 않고 건너뛴다. 그래서 스프링도 이 메서드에 `@PostConstruct`가 붙었는지 알 수 없다.
 
 라이브러리를 직접 추가하면 다시 불린다.
 
@@ -124,7 +149,7 @@ JVM은 모르는 옵션을 받으면 시작하지 않는다. 8에서 쓰던 옵�
 | `PrintGCDetails` | 경고 후 시작 |
 | `Xloggc` | 경고 후 시작 |
 
-8에서는 `MaxPermSize`만 무시한다는 경고가 나오고 모두 시작했다. GC 로그 옵션은 9부터 `-Xlog` 하나로 합쳐졌다. 배포 스크립트와 환경 변수에 남은 옵션부터 확인한다.
+8에서는 `MaxPermSize`만 무시한다는 경고가 나오고 모두 시작했다. GC 로그 옵션은 9부터 `-Xlog` 하나로 합쳐졌다. 옛 옵션을 무엇으로 바꾸는지는 [`java` 명령 문서](https://docs.oracle.com/en/java/javase/17/docs/specs/man/java.html)에 표로 나와 있다. 배포 스크립트와 환경 변수에 남은 옵션부터 확인한다.
 
 ## JDK 안쪽을 건드리는 코드
 
